@@ -76,9 +76,7 @@ def check_consecutive_nights(shifts: Sequence[Shift], max_nights: int) -> list[V
                     category=RuleCategory.COLLECTIVE,
                     staff_id=prev_shift.staff_id,
                     day=next_shift.start.date(),
-                    message=(
-                        f"Soignant {prev_shift.staff_id} : plus de {max_nights} nuits consécutives."
-                    ),
+                    message=(f"Plus de {max_nights} nuits consécutives."),
                 )
             )
     return violations
