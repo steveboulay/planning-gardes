@@ -78,7 +78,7 @@ describe("WeekGrid", () => {
   });
 
   it("marks the cell of a violation", () => {
-    const message = "Soignant nurse-1 : repos de 11:00 inférieur à 12:00.";
+    const message = "Repos de 11:00 inférieur à 12:00.";
 
     render(
       <WeekGrid
@@ -107,7 +107,7 @@ describe("WeekGrid", () => {
   });
 
   it("shows the messages of a violation when its cell is clicked", async () => {
-    const message = "Soignant nurse-1 : repos de 11:00 inférieur à 12:00.";
+    const message = "Repos de 11:00 inférieur à 12:00.";
 
     render(
       <WeekGrid
@@ -143,7 +143,7 @@ describe("WeekGrid", () => {
 
   it("lists two identical messages of the same cell", () => {
     const consoleError = vi.spyOn(console, "error");
-    const message = "Soignant nurse-1 : repos de 02:00 inférieur à 12:00.";
+    const message = "Repos de 02:00 inférieur à 12:00.";
 
     render(
       <WeekGrid
