@@ -80,6 +80,16 @@ def test_rest_below_minimum_has_daily_rest_violation():
     assert violations[0].day == date(2026, 11, 3)
 
 
+def test_daily_rest_violation_message_gives_the_rest_and_the_minimum():
+    first_shift = make_shift(staff_id="nurse-1", start=datetime(2026, 11, 2, 8, 0))
+    second_shift = make_shift(staff_id="nurse-1", start=datetime(2026, 11, 3, 7, 0))
+    violations = check_daily_rest(
+        shifts=[first_shift, second_shift],
+        min_rest=timedelta(hours=12),
+    )
+    assert violations[0].message == "Repos de 11:00 inférieur à 12:00."
+
+
 def test_shifts_of_different_staff_have_no_daily_rest_violation():
     first_shift = make_shift(staff_id="nurse-1", start=datetime(2026, 11, 2, 8, 0))
     second_shift = make_shift(staff_id="nurse-2", start=datetime(2026, 11, 3, 7, 0))
