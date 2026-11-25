@@ -96,7 +96,7 @@ def test_stored_violations_of_the_period_are_returned(api_client, nurse):
                 "category": "légale",
                 "staff_id": "nurse-1",
                 "day": "2026-11-03",
-                "message": "Soignant nurse-1 : repos de 11:00 inférieur à 12:00.",
+                "message": "Repos de 11:00 inférieur à 12:00.",
             }
         ]
     }

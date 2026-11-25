@@ -38,8 +38,7 @@ def check_daily_rest(shifts: Sequence[Shift], min_rest: timedelta) -> list[Viola
                     staff_id=prev_shift.staff_id,
                     day=next_shift.start.date(),
                     message=(
-                        f"Soignant {prev_shift.staff_id} :"
-                        f" repos de {format_duration(rest_duration)}"
+                        f"Repos de {format_duration(rest_duration)}"
                         f" inférieur à {format_duration(min_rest)}."
                     ),
                 )
