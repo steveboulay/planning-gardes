@@ -1,8 +1,13 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import type { Violation } from "./api";
+import type { StaffMember, Violation } from "./api";
 import { ViolationList } from "./ViolationList";
+
+const STAFF: StaffMember[] = [
+  { code: "nurse-1", full_name: "Alice Martin" },
+  { code: "nurse-3", full_name: "Chloé Durand" },
+];
 
 describe("ViolationList", () => {
   it("lists the messages of the violations, in the given order", () => {
@@ -54,5 +59,23 @@ describe("ViolationList", () => {
 
     expect(screen.getAllByText(tuesday.message)).toHaveLength(2);
     expect(consoleError).not.toHaveBeenCalled();
+  });
+
+  it("names the staff member and the day of each violation", () => {
+    const violations: Violation[] = [
+      {
+        rule: "repos_quotidien",
+        category: "légale",
+        staff_id: "nurse-1",
+        day: "2026-11-03",
+        message: "Repos de 11:00 inférieur à 12:00.",
+      },
+    ];
+
+    render(<ViolationList staff={STAFF} violations={violations} />);
+
+    expect(screen.getByRole("listitem")).toHaveTextContent(
+      "Alice Martin, mar. 03/11 : Repos de 11:00 inférieur à 12:00.",
+    );
   });
 });
