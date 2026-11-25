@@ -78,4 +78,22 @@ describe("ViolationList", () => {
       "Alice Martin, mar. 03/11 : Repos de 11:00 inférieur à 12:00.",
     );
   });
+
+  it("falls back to the code of an unknown staff member", () => {
+    const violations: Violation[] = [
+      {
+        rule: "repos_quotidien",
+        category: "légale",
+        staff_id: "nurse-9",
+        day: "2026-11-03",
+        message: "Repos de 11:00 inférieur à 12:00.",
+      },
+    ];
+
+    render(<ViolationList staff={STAFF} violations={violations} />);
+
+    expect(screen.getByRole("listitem")).toHaveTextContent(
+      "nurse-9, mar. 03/11 : Repos de 11:00 inférieur à 12:00.",
+    );
+  });
 });
