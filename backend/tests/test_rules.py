@@ -190,6 +190,20 @@ def test_nights_above_maximum_have_a_consecutive_nights_violation():
     assert violations[0].day == date(2026, 11, 5)
 
 
+def test_consecutive_nights_violation_message_gives_the_maximum():
+    nights = make_consecutive_nights(
+        staff_id="nurse-1",
+        start=datetime(2026, 11, 2, 20, 0),
+        count=4,
+    )
+
+    violations = check_consecutive_nights(
+        shifts=nights,
+        max_nights=3,
+    )
+    assert violations[0].message == "Plus de 3 nuits consécutives."
+
+
 def test_each_night_above_maximum_has_a_consecutive_nights_violation():
     nights = make_consecutive_nights(
         staff_id="nurse-1",
