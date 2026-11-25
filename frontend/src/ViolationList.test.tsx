@@ -17,28 +17,28 @@ describe("ViolationList", () => {
         category: "individuelle",
         staff_id: "nurse-3",
         day: "2026-11-06",
-        message: "Soignant nurse-3 : poste le 06/11/2026, jour de repos demandé.",
+        message: "Poste un jour de repos demandé.",
       },
       {
         rule: "repos_quotidien",
         category: "légale",
         staff_id: "nurse-1",
         day: "2026-11-03",
-        message: "Soignant nurse-1 : repos de 11:00 inférieur à 12:00.",
+        message: "Repos de 11:00 inférieur à 12:00.",
       },
     ];
 
-    render(<ViolationList violations={violations} />);
+    render(<ViolationList staff={STAFF} violations={violations} />);
 
     const items = screen.getAllByRole("listitem").map((item) => item.textContent);
     expect(items).toEqual([
-      "Soignant nurse-3 : poste le 06/11/2026, jour de repos demandé.",
-      "Soignant nurse-1 : repos de 11:00 inférieur à 12:00.",
+      "Chloé Durand, ven. 06/11 : Poste un jour de repos demandé.",
+      "Alice Martin, mar. 03/11 : Repos de 11:00 inférieur à 12:00.",
     ]);
   });
 
   it("says when the week has no violation", () => {
-    render(<ViolationList violations={[]} />);
+    render(<ViolationList staff={STAFF} violations={[]} />);
 
     expect(screen.getByText("Aucune infraction cette semaine.")).toBeInTheDocument();
     expect(screen.queryByRole("list")).not.toBeInTheDocument();
@@ -51,13 +51,13 @@ describe("ViolationList", () => {
       category: "légale",
       staff_id: "nurse-1",
       day: "2026-11-03",
-      message: "Soignant nurse-1 : repos de 11:00 inférieur à 12:00.",
+      message: "Repos de 11:00 inférieur à 12:00.",
     };
     const thursday = { ...tuesday, day: "2026-11-05" };
 
-    render(<ViolationList violations={[tuesday, thursday]} />);
+    render(<ViolationList staff={STAFF} violations={[tuesday, thursday]} />);
 
-    expect(screen.getAllByText(tuesday.message)).toHaveLength(2);
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
     expect(consoleError).not.toHaveBeenCalled();
   });
 

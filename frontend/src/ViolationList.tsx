@@ -1,11 +1,15 @@
-import type { Violation } from "./api";
+import type { StaffMember, Violation } from "./api";
+import { formatDayHeader } from "./week";
 
 type ViolationListProps = {
+  staff: StaffMember[];
   violations: Violation[];
 };
 
-/** Messages des infractions de la semaine, dans l'ordre renvoyé par l'API. */
-export function ViolationList({ violations }: ViolationListProps) {
+/** Infractions de la semaine, dans l'ordre renvoyé par l'API, avec le soignant et le jour. */
+export function ViolationList({ staff, violations }: ViolationListProps) {
+  const names = new Map(staff.map((member) => [member.code, member.full_name]));
+
   return (
     <section>
       <h2>Infractions</h2>
@@ -15,7 +19,10 @@ export function ViolationList({ violations }: ViolationListProps) {
         <ul>
           {/* Clé par position : deux messages peuvent être identiques */}
           {violations.map((violation, index) => (
-            <li key={index}>{violation.message}</li>
+            <li key={index}>
+              <strong>{names.get(violation.staff_id)}</strong>, {formatDayHeader(violation.day)} :{" "}
+              {violation.message}
+            </li>
           ))}
         </ul>
       )}
