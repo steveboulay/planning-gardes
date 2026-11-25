@@ -138,10 +138,7 @@ def check_day_off_requests(
                     category=RuleCategory.INDIVIDUAL,
                     staff_id=request.staff_id,
                     day=request.day,
-                    message=(
-                        f"Soignant {request.staff_id} : poste le {request.day:%d/%m/%Y},"
-                        " jour de repos demandé."
-                    ),
+                    message=("Poste un jour de repos demandé."),
                 )
             )
 
