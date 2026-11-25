@@ -76,7 +76,7 @@ def check_consecutive_nights(shifts: Sequence[Shift], max_nights: int) -> list[V
                     category=RuleCategory.COLLECTIVE,
                     staff_id=prev_shift.staff_id,
                     day=next_shift.start.date(),
-                    message=(f"Plus de {max_nights} nuits consécutives."),
+                    message=f"Plus de {max_nights} nuits consécutives.",
                 )
             )
     return violations
@@ -138,7 +138,7 @@ def check_day_off_requests(
                     category=RuleCategory.INDIVIDUAL,
                     staff_id=request.staff_id,
                     day=request.day,
-                    message=("Poste un jour de repos demandé."),
+                    message="Poste un jour de repos demandé.",
                 )
             )
 
