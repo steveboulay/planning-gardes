@@ -108,8 +108,7 @@ def check_weekly_hours(
                     staff_id=staff_id,
                     day=date.fromisocalendar(iso_year, iso_week, 1),
                     message=(
-                        f"Soignant {staff_id} :"
-                        f" durée hebdomadaire de {format_duration(total_duration)}"
+                        f"Durée hebdomadaire de {format_duration(total_duration)}"
                         f" supérieure à {format_duration(max_duration)}."
                     ),
                 )
