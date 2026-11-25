@@ -20,8 +20,8 @@ export function ViolationList({ staff, violations }: ViolationListProps) {
           {/* Clé par position : deux messages peuvent être identiques */}
           {violations.map((violation, index) => (
             <li key={index}>
-              <strong>{names.get(violation.staff_id)}</strong>, {formatDayHeader(violation.day)} :{" "}
-              {violation.message}
+              <strong>{names.get(violation.staff_id) ?? violation.staff_id}</strong>,{" "}
+              {formatDayHeader(violation.day)} : {violation.message}
             </li>
           ))}
         </ul>
