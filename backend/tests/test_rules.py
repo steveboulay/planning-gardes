@@ -460,6 +460,20 @@ def test_shift_on_requested_day_off_has_a_day_off_request_violation():
     assert violations[0].day == date(2026, 11, 4)
 
 
+def test_day_off_request_violation_message_mentions_the_request():
+    shifts = make_consecutive_shifts(
+        staff_id="nurse-1",
+        start=datetime(2026, 11, 4, 9, 0),
+        count=2,
+    )
+    day_off_request = DayOffRequest(staff_id="nurse-1", day=date(2026, 11, 4))
+    violations = check_day_off_requests(
+        shifts=shifts,
+        requests=[day_off_request],
+    )
+    assert violations[0].message == "Poste un jour de repos demandé."
+
+
 def test_two_shifts_on_requested_day_off_have_a_single_violation():
     shifts = [
         make_shift(
