@@ -4,6 +4,7 @@ import json
 from collections.abc import Sequence
 
 import anthropic
+from anthropic.types import Message
 
 from planning_rules.formatting import format_duration
 from planning_rules.models import DayOffRequest, RulesConfig, Shift, Violation
@@ -27,6 +28,10 @@ SYSTEM_PROMPT = (
     " Tu écris deux ou trois phrases, sans mise en forme. Tu ne proposes pas de nouveau"
     " planning. Tu ne désignes pas le soignant : la page affiche déjà son nom."
 )
+
+
+class ExplanationError(Exception):
+    """Explication impossible ou écartée : la page garde alors le message du moteur."""
 
 
 def build_prompt(
@@ -73,6 +78,14 @@ def build_prompt(
     )
 
 
+def validated_explanation(message: Message, violation: Violation) -> str:
+    """Contrôle la réponse du modèle et retourne l'explication, ou lève ExplanationError."""
+
+    if message.stop_reason != "end_turn":
+        raise ExplanationError(f"réponse interrompue ({message.stop_reason})")
+    return json.loads(message.content[0].text)["explanation"]
+
+
 def explain_violation(
     client: anthropic.Anthropic,
     violation: Violation,
@@ -93,4 +106,4 @@ def explain_violation(
         output_config={"format": {"type": "json_schema", "schema": EXPLANATION_SCHEMA}},
         messages=[{"role": "user", "content": build_prompt(violation, shifts, requests, config)}],
     )
-    return json.loads(message.content[0].text)["explanation"]
+    return validated_explanation(message, violation)
