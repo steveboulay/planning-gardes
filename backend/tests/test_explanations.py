@@ -38,3 +38,12 @@ def test_explanation_is_read_from_the_json_response(fake_anthropic):
     fake_anthropic.response = fake_anthropic.reply_json(VALID_ANSWER)
 
     assert explain(fake_anthropic) == VALID_ANSWER["explanation"]
+
+
+def test_request_is_capped_by_max_tokens(fake_anthropic):
+    fake_anthropic.response = fake_anthropic.reply_json(VALID_ANSWER)
+
+    explain(fake_anthropic, max_tokens=123, model="claude-sonnet-5-5")
+
+    assert fake_anthropic.sent["max_tokens"] == 123
+    assert fake_anthropic.sent["model"] == "claude-sonnet-5-5"
