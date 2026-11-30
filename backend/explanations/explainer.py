@@ -59,8 +59,13 @@ def build_prompt(
                 "kind": shift.kind.value,
             }
             for shift in sorted(shifts, key=lambda shift: shift.start)
+            if shift.staff_id == violation.staff_id
         ],
-        "day_off_requests": [request.day.isoformat() for request in requests],
+        "day_off_requests": [
+            request.day.isoformat()
+            for request in requests
+            if request.staff_id == violation.staff_id
+        ],
     }
     return (
         "Explique l'infraction suivante. Recopie son code de règle dans le champ rule.\n"
