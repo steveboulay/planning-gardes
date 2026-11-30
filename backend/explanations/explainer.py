@@ -29,6 +29,8 @@ SYSTEM_PROMPT = (
     " planning. Tu ne désignes pas le soignant : la page affiche déjà son nom."
 )
 
+MAX_EXPLANATION_LENGTH = 600
+
 
 class ExplanationError(Exception):
     """Explication impossible ou écartée : la page garde alors le message du moteur."""
@@ -97,6 +99,8 @@ def validated_explanation(message: Message, violation: Violation) -> str:
     explanation = payload["explanation"].strip()
     if not explanation:
         raise ExplanationError("explication vide")
+    if len(explanation) > MAX_EXPLANATION_LENGTH:
+        raise ExplanationError(f"explication de {len(explanation)} caractères")
     return explanation
 
 
