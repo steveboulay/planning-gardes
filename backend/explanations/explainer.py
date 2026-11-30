@@ -94,7 +94,10 @@ def validated_explanation(message: Message, violation: Violation) -> str:
         raise ExplanationError("explication absente")
     if payload.get("rule") != violation.rule:
         raise ExplanationError("autre règle")
-    return payload["explanation"]
+    explanation = payload["explanation"].strip()
+    if not explanation:
+        raise ExplanationError("explication vide")
+    return explanation
 
 
 def explain_violation(
