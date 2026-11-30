@@ -99,3 +99,10 @@ def test_refusal_is_rejected(fake_anthropic):
 
     with pytest.raises(ExplanationError):
         explain(fake_anthropic)
+
+
+def test_response_without_text_is_rejected(fake_anthropic):
+    fake_anthropic.response = fake_anthropic.reply()
+
+    with pytest.raises(ExplanationError):
+        explain(fake_anthropic)
