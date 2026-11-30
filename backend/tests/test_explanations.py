@@ -92,3 +92,10 @@ def test_truncated_response_is_rejected(fake_anthropic):
 
     with pytest.raises(ExplanationError):
         explain(fake_anthropic)
+
+
+def test_refusal_is_rejected(fake_anthropic):
+    fake_anthropic.response = fake_anthropic.reply_json(VALID_ANSWER, stop_reason="refusal")
+
+    with pytest.raises(ExplanationError):
+        explain(fake_anthropic)
