@@ -1,6 +1,6 @@
 from datetime import date, datetime
 
-from explanations.explainer import explain_violation
+from explanations.explainer import SYSTEM_PROMPT, explain_violation
 from planning_rules.models import DEFAULT_CONFIG, DayOffRequest, Shift, ShiftKind
 from planning_rules.rules import check_schedule
 
@@ -58,3 +58,18 @@ def test_request_disables_thinking_and_asks_for_json(fake_anthropic):
     response_format = fake_anthropic.sent["output_config"]["format"]
     assert response_format["type"] == "json_schema"
     assert response_format["schema"]["required"] == ["rule", "explanation"]
+
+
+def test_prompt_contains_the_violation_and_the_schedule_of_its_staff_member(fake_anthropic):
+    fake_anthropic.response = fake_anthropic.reply_json(VALID_ANSWER)
+
+    explain(fake_anthropic)
+
+    assert fake_anthropic.sent["system"] == SYSTEM_PROMPT
+    prompt = fake_anthropic.sent["messages"][0]["content"]
+    assert "Repos de 11:00 inférieur à 12:00." in prompt
+    assert "repos_quotidien" in prompt
+    assert "2026-11-02T20:00:00" in prompt
+    assert "2026-11-03T07:00:00" in prompt
+    assert '"12:00"' in prompt
+    assert "2026-11-06" in prompt
