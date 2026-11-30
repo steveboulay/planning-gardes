@@ -9,6 +9,9 @@ from anthropic.types import Message
 from planning_rules.formatting import format_duration
 from planning_rules.models import DayOffRequest, RulesConfig, Shift, Violation
 
+MAX_EXPLANATION_LENGTH = 600
+
+
 # Forme imposée à la réponse du modèle. L'API refuse minLength et maxLength :
 # la longueur de l'explication sera contrôlée dans le code.
 EXPLANATION_SCHEMA = {
@@ -21,15 +24,12 @@ EXPLANATION_SCHEMA = {
     "additionalProperties": False,
 }
 
-
 SYSTEM_PROMPT = (
     "Tu expliques à un cadre de santé, en français, pourquoi un planning de gardes enfreint"
     " une règle. Tu t'appuies uniquement sur les données fournies, sans rien inventer."
     " Tu écris deux ou trois phrases, sans mise en forme. Tu ne proposes pas de nouveau"
     " planning. Tu ne désignes pas le soignant : la page affiche déjà son nom."
 )
-
-MAX_EXPLANATION_LENGTH = 600
 
 
 class ExplanationError(Exception):
