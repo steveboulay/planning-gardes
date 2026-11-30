@@ -116,12 +116,17 @@ def explain_violation(
 ) -> str:
     """Fait expliquer une infraction par le modèle et retourne son explication."""
 
-    message = client.messages.create(
-        model=model,
-        max_tokens=max_tokens,
-        system=SYSTEM_PROMPT,
-        thinking={"type": "disabled"},
-        output_config={"format": {"type": "json_schema", "schema": EXPLANATION_SCHEMA}},
-        messages=[{"role": "user", "content": build_prompt(violation, shifts, requests, config)}],
-    )
+    try:
+        message = client.messages.create(
+            model=model,
+            max_tokens=max_tokens,
+            system=SYSTEM_PROMPT,
+            thinking={"type": "disabled"},
+            output_config={"format": {"type": "json_schema", "schema": EXPLANATION_SCHEMA}},
+            messages=[
+                {"role": "user", "content": build_prompt(violation, shifts, requests, config)}
+            ],
+        )
+    except anthropic.APIError as error:
+        raise ExplanationError(f"appel à l'API impossible : {error}") from error
     return validated_explanation(message, violation)
