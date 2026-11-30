@@ -92,6 +92,8 @@ def validated_explanation(message: Message, violation: Violation) -> str:
         raise ExplanationError("réponse qui n'est pas du JSON") from error
     if not isinstance(payload, dict) or not isinstance(payload.get("explanation"), str):
         raise ExplanationError("explication absente")
+    if payload.get("rule") != violation.rule:
+        raise ExplanationError("autre règle")
     return payload["explanation"]
 
 
