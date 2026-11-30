@@ -142,16 +142,27 @@ describe("App", () => {
 
   it("ignores the late answer of a week that is no longer shown", async () => {
     const answerFirstWeek = mockApiWithLateFirstWeek();
-    const lateMessage = "Infraction de la semaine du 2 novembre.";
     render(<App initialDate="2026-11-04" />);
     await userEvent.click(screen.getByRole("button", { name: "Semaine suivante" }));
     await screen.findByText("Aucune infraction cette semaine.");
 
     await act(async () => {
-      answerFirstWeek(Response.json({ violations: [{ message: lateMessage }] }));
+      answerFirstWeek(
+        Response.json({
+          violations: [
+            {
+              rule: "repos_quotidien",
+              category: "légale",
+              staff_id: "nurse-1",
+              day: "2026-11-03",
+              message: "Repos de 11:00 inférieur à 12:00.",
+            },
+          ],
+        }),
+      );
     });
 
-    expect(screen.queryByText(lateMessage)).not.toBeInTheDocument();
+    expect(screen.getByText("Aucune infraction cette semaine.")).toBeInTheDocument();
   });
 
   it("ignores the late failure of a week that is no longer shown", async () => {

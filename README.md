@@ -51,11 +51,11 @@ shifts = [
 ]
 
 for violation in check_schedule(shifts):
-    print(violation.day, violation.category.value, violation.message)
+    print(violation.day, violation.staff_id, violation.category.value, violation.message)
 ```
 
 ```
-2026-11-03 légale Soignant nurse-1 : repos de 11:00 inférieur à 12:00.
+2026-11-03 nurse-1 légale Repos de 11:00 inférieur à 12:00.
 ```
 
 ## Base de données
@@ -102,18 +102,20 @@ curl -X POST http://127.0.0.1:8000/api/schedule/check/ \
       "category": "individuelle",
       "staff_id": "nurse-1",
       "day": "2026-11-03",
-      "message": "Soignant nurse-1 : poste le 03/11/2026, jour de repos demandé."
+      "message": "Poste un jour de repos demandé."
     },
     {
       "rule": "repos_quotidien",
       "category": "légale",
       "staff_id": "nurse-1",
       "day": "2026-11-03",
-      "message": "Soignant nurse-1 : repos de 11:00 inférieur à 12:00."
+      "message": "Repos de 11:00 inférieur à 12:00."
     }
   ]
 }
 ```
+
+Chaque infraction donne sa règle, sa catégorie, le soignant concerné (`staff_id`), son jour et un message. Le message décrit seulement l'infraction : il ne répète ni le soignant ni le jour, que chaque client présente à sa façon.
 
 Format de la requête :
 
@@ -146,21 +148,21 @@ curl "http://127.0.0.1:8000/api/schedule/violations/?start=2026-11-02&end=2026-1
       "category": "légale",
       "staff_id": "nurse-1",
       "day": "2026-11-03",
-      "message": "Soignant nurse-1 : repos de 11:00 inférieur à 12:00."
+      "message": "Repos de 11:00 inférieur à 12:00."
     },
     {
       "rule": "nuits_consecutives",
       "category": "collective",
       "staff_id": "nurse-2",
       "day": "2026-11-05",
-      "message": "Soignant nurse-2 : plus de 3 nuits consécutives."
+      "message": "Plus de 3 nuits consécutives."
     },
     {
       "rule": "desiderata",
       "category": "individuelle",
       "staff_id": "nurse-3",
       "day": "2026-11-06",
-      "message": "Soignant nurse-3 : poste le 06/11/2026, jour de repos demandé."
+      "message": "Poste un jour de repos demandé."
     }
   ]
 }
@@ -170,7 +172,7 @@ curl "http://127.0.0.1:8000/api/schedule/violations/?start=2026-11-02&end=2026-1
 
 ![La semaine du 2 novembre 2026 avec les données de démonstration](docs/front-semaine.png)
 
-Une page React et TypeScript, dans `frontend/`, affiche une semaine : une ligne par soignant, une colonne par jour, et chaque poste dans la cellule du jour où il commence. Une cellule en infraction est encadrée de rouge, et un clic sur « 1 infraction » déplie les messages. La liste de toutes les infractions de la semaine suit la grille. Deux boutons passent à la semaine précédente ou suivante.
+Une page React et TypeScript, dans `frontend/`, affiche une semaine : une ligne par soignant, une colonne par jour, et chaque poste dans la cellule du jour où il commence. Une cellule en infraction est encadrée de rouge, et un clic sur « 1 infraction » déplie les messages. La liste de toutes les infractions de la semaine suit la grille, avec le nom du soignant et le jour de chacune. Deux boutons passent à la semaine précédente ou suivante.
 
 Django doit tourner sur le port 8000 (voir « Base de données »). Dans un second terminal :
 

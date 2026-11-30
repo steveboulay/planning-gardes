@@ -80,6 +80,16 @@ def test_rest_below_minimum_has_daily_rest_violation():
     assert violations[0].day == date(2026, 11, 3)
 
 
+def test_daily_rest_violation_message_gives_the_rest_and_the_minimum():
+    first_shift = make_shift(staff_id="nurse-1", start=datetime(2026, 11, 2, 8, 0))
+    second_shift = make_shift(staff_id="nurse-1", start=datetime(2026, 11, 3, 7, 0))
+    violations = check_daily_rest(
+        shifts=[first_shift, second_shift],
+        min_rest=timedelta(hours=12),
+    )
+    assert violations[0].message == "Repos de 11:00 inférieur à 12:00."
+
+
 def test_shifts_of_different_staff_have_no_daily_rest_violation():
     first_shift = make_shift(staff_id="nurse-1", start=datetime(2026, 11, 2, 8, 0))
     second_shift = make_shift(staff_id="nurse-2", start=datetime(2026, 11, 3, 7, 0))
@@ -178,6 +188,20 @@ def test_nights_above_maximum_have_a_consecutive_nights_violation():
     assert violations[0].category == RuleCategory.COLLECTIVE
     assert violations[0].staff_id == "nurse-1"
     assert violations[0].day == date(2026, 11, 5)
+
+
+def test_consecutive_nights_violation_message_gives_the_maximum():
+    nights = make_consecutive_nights(
+        staff_id="nurse-1",
+        start=datetime(2026, 11, 2, 20, 0),
+        count=4,
+    )
+
+    violations = check_consecutive_nights(
+        shifts=nights,
+        max_nights=3,
+    )
+    assert violations[0].message == "Plus de 3 nuits consécutives."
 
 
 def test_each_night_above_maximum_has_a_consecutive_nights_violation():
@@ -325,6 +349,20 @@ def test_hours_above_maximum_have_a_weekly_hours_violation():
     assert violations[0].day == date(2026, 11, 2)
 
 
+def test_weekly_hours_violation_message_gives_the_total_and_the_maximum():
+    shifts = make_consecutive_shifts(
+        staff_id="nurse-1",
+        start=datetime(2026, 11, 3, 8, 0),
+        count=5,
+    )
+
+    violations = check_weekly_hours(
+        shifts=shifts,
+        max_duration=timedelta(hours=48),
+    )
+    assert violations[0].message == "Durée hebdomadaire de 60:00 supérieure à 48:00."
+
+
 def test_shifts_spread_over_two_weeks_have_no_weekly_hours_violation():
     first_week_shifts = make_consecutive_shifts(
         staff_id="nurse-1",
@@ -420,6 +458,20 @@ def test_shift_on_requested_day_off_has_a_day_off_request_violation():
     assert violations[0].category == RuleCategory.INDIVIDUAL
     assert violations[0].staff_id == "nurse-1"
     assert violations[0].day == date(2026, 11, 4)
+
+
+def test_day_off_request_violation_message_mentions_the_request():
+    shifts = make_consecutive_shifts(
+        staff_id="nurse-1",
+        start=datetime(2026, 11, 4, 9, 0),
+        count=2,
+    )
+    day_off_request = DayOffRequest(staff_id="nurse-1", day=date(2026, 11, 4))
+    violations = check_day_off_requests(
+        shifts=shifts,
+        requests=[day_off_request],
+    )
+    assert violations[0].message == "Poste un jour de repos demandé."
 
 
 def test_two_shifts_on_requested_day_off_have_a_single_violation():

@@ -290,3 +290,50 @@ Ce projet est développé avec l'aide de Claude (Anthropic). J'écris le code et
 - `App › clears the error when another week loads` : ajouté pendant l'étape ; a fait naître la remise à zéro de l'erreur.
 - `App › ignores the late answer of a week that is no longer shown` : ajouté après ma question. Vérifié en retirant le drapeau `ignore` du `.then`.
 - `App › ignores the late failure of a week that is no longer shown` : ajouté avec le précédent. Vérifié en retirant le drapeau du `.catch`.
+
+## 2026-11-25 · Étape 4 bis : messages des infractions
+
+- **Demandé à l'IA :** pourquoi la liste des infractions affiche le code du soignant alors que la grille affiche son nom, et comment relier les deux ; puis le cahier des charges de la correction et un accompagnement test par test, avec une revue de chaque push.
+- **Proposé :**
+  - le principe : un message décrit l'infraction, sans le soignant ni le jour, qui sont déjà dans les champs `staff_id` et `day` ; chaque client les présente à sa façon. D'où quatre messages plus courts, par exemple « Repos de 11:00 inférieur à 12:00. » au lieu de « Soignant nurse-1 : repos de 11:00 inférieur à 12:00. » ;
+  - un test de message par règle : `test_rules.py` n'en vérifiait aucun, et seul le message du repos quotidien était contrôlé, à travers deux tests d'API qui comparent le JSON complet ;
+  - le format des lignes de la liste, « **Alice Martin**, mar. 03/11 : Repos de 11:00 inférieur à 12:00. », avec le nom retrouvé dans une `Map` construite à partir de la liste des soignants, et l'affichage du code quand un soignant est absent de cette liste ;
+  - un piège relevé sur une implémentation de référence, partie de `main` : avec le nouveau format de ligne, le test `App › ignores the late answer of a week that is no longer shown` ne détectait plus l'oubli du drapeau `ignore`. Il cherchait le message tardif avec `queryByText`, qui ne lit que le texte propre d'un élément ; une fois le nom placé dans un `<strong>`, ce texte commence par la virgule, et le message n'y est jamais trouvé. D'où son renforcement avant toute modification de `ViolationList` ;
+  - la mise à jour du README : l'exemple Python affiche aussi `staff_id`, les deux réponses JSON sont rejouées et la capture refaite, sur un code identique à celui de la branche, et une phrase explique ce que contient un message.
+- **Gardé / corrigé :**
+  - Une merge request à part, à ma demande : le changement touche le contrat de l'API, et la MR du front était terminée.
+  - Les deux choix proposés, gardés tels quels : le format de ligne, et l'affichage du code d'un soignant inconnu, avec son test. Ce cas ne se produit pas avec les données enregistrées, puisque la liste contient tous les soignants ; le repli évite une ligne qui commencerait par une virgule si les deux listes divergeaient un jour.
+  - L'IA a relevé deux parenthèses devenues inutiles autour de messages qui tiennent maintenant sur une ligne. Je les ai retirées dans un commit à part, sans test, puisque le comportement ne change pas.
+  - Les messages des données de test de `WeekGrid` sont passés au nouveau format dans un commit à part. Ils ne changeaient pas le résultat des tests, mais montraient un format que l'API ne produit plus.
+  - Prettier a laissé une ligne JSX de 103 caractères dans un commit intermédiaire : il ne respecte pas toujours la largeur fixée quand il répartit du texte JSX. Le commit suivant l'a recoupée en deux lignes.
+  - La commande `git grep` proposée par l'IA pour vérifier qu'il ne restait plus d'ancien message était trop large : elle trouvait aussi la docstring d'une fixture, « Soignant nurse-1, enregistré en base. », qui n'est pas un message.
+  - Mon premier commit du journal contenait celui de mon plugin Sylius : les deux fichiers s'appelaient `NOTES-IA.md` dans mon dossier de téléchargements, et j'ai copié le mauvais. La revue l'a vu avant la fusion. J'ai remplacé le fichier par un amend, puis poussé avec `--force-with-lease` sur ma branche. Depuis, l'IA nomme chaque fichier qu'elle m'envoie d'après son projet.
+  - J'ai demandé pourquoi fusionner les merge requests sur le site de GitLab plutôt qu'en ligne de commande : j'ai installé glab, la CLI de GitLab. Elle servira à passer la MR !6 en prête et à la fusionner.
+- **Vérifié par :** ruff, `manage.py check`, `makemigrations --check`, pytest et `npm run check` en local et dans la CI ; un pipeline rouge pour chaque commit de test qui précède son code, six en tout ; la réintroduction de l'erreur visée par le test renforcé d'`App`, vert dès son premier lancement ; le cahier des charges vérifié d'abord sur la référence de l'IA, dont le code est identique à celui de la branche à la fin de l'étape ; les mutations de l'ordre de la liste et de la clé par position, rejouées après le changement de format et toujours détectées ; la page contrôlée avec Playwright sur les données de démonstration, console du navigateur sans erreur.
+- **Bilan :** quatre messages raccourcis côté back, et une liste qui nomme le soignant et le jour de chaque infraction. 6 nouveaux tests (4 côté back, 2 côté front), un test renforcé et 5 tests adaptés ; 115 tests en tout, 80 côté back et 35 côté front.
+  - Ce qui a bien marché : une étape née d'une de mes questions ; le rouge de chaque test visible dans la MR ; le piège du test d'`App` trouvé sur la référence avant de toucher à mon code ; des commits courts, un par intention, y compris pour les changements sans effet sur les tests.
+  - Ce qui a moins bien marché : deux parenthèses oubliées, à retirer dans un commit de plus ; une commande de vérification de l'IA à corriger ; le journal d'un autre projet commité à la place de celui-ci, alors que `git diff --stat` le signalait : 256 lignes supprimées, quand je n'attendais que des ajouts.
+- **Appris :**
+  - Un message d'API qui répète des données déjà présentes dans d'autres champs impose une présentation : un client qui connaît le nom du soignant ne peut pas le substituer au code sans analyser la phrase.
+  - Un test à part pour le message, plutôt qu'une assertion de plus dans le test de la règle : son nom documente le format, et c'est ce format qui changeait.
+  - En Python, des parenthèses sans virgule autour d'une chaîne ne changent rien : elles servent à couper une ligne trop longue, et `ruff format` ne les retire pas. Une chaîne sans variable n'a pas à être une f-string, ruff le signale (règle F541).
+  - pytest abrège les chaînes longues dans un message d'échec ; `-vv` les affiche en entier.
+  - `new Map(liste.map((x) => [clé, valeur]))` construit un dictionnaire, comme `array_column($liste, 'valeur', 'clé')` en PHP. `Map.get` renvoie `undefined` pour une clé absente, et React n'affiche rien à sa place.
+  - `??` ne remplace que `null` et `undefined`, comme en PHP ; `||` remplacerait aussi une chaîne vide, et masquerait un nom vide en base.
+  - En JSX, les espaces en fin de ligne disparaissent ; `{" "}` garde l'espace quand Prettier coupe une ligne.
+  - `getByText` compare le texte propre d'un élément, sans celui de ses enfants ; `toHaveTextContent` lit tout le texte, enfants compris, et accepte une partie de ce texte.
+  - Une vérification d'absence passe aussi quand on cherche mal ; une vérification de présence échoue. Je préfère maintenant la seconde.
+  - Avant de commiter un fichier copié, `git diff --stat` dit s'il ressemble à ce qu'on attend : un journal complété ne perd aucune ligne.
+  - glab : `glab auth login` connecte la CLI au compte GitLab ; `glab mr list` liste les merge requests. Sans trousseau dans WSL, glab range son jeton en clair dans `~/.config/glab-cli/config.yml`, que je protège avec `chmod 600`.
+
+### Tests
+
+- `test_daily_rest_violation_message_gives_the_rest_and_the_minimum` : premier test de message de `test_rules.py`. A fait changer le message du repos quotidien et, dans le même commit, l'attente de `test_daily_rest_violation_is_returned_as_json` et de `test_stored_violations_of_the_period_are_returned`, qui comparent le JSON complet.
+- `test_consecutive_nights_violation_message_gives_the_maximum` : a fait changer le message des nuits consécutives.
+- `test_weekly_hours_violation_message_gives_the_total_and_the_maximum` : cinq postes de 12 heures, soit 60 heures pour un maximum de 48 ; a fait changer le message des heures hebdomadaires.
+- `test_day_off_request_violation_message_mentions_the_request` : a fait changer le message des desiderata, qui ne cite plus la date, déjà dans `day`. Ce message devient une chaîne simple.
+- Remaniement, parenthèses retirées autour de deux messages : aucun test modifié.
+- `App › ignores the late answer of a week that is no longer shown`, renforcé : l'infraction tardive est complète, et le test vérifie que « Aucune infraction cette semaine. » reste affiché. Avec l'ancienne infraction, réduite à son message, le rendu aurait planté sans le drapeau, et le test aurait échoué pour une mauvaise raison. Vert dès le premier lancement ; vérifié en retirant le drapeau `ignore` du `.then` : il échoue.
+- `ViolationList › names the staff member and the day of each violation` : rouge sur le texte. A fait naître la prop `staff`, la `Map` des noms et le jour mis en forme par `formatDayHeader`. Dans le même commit, les trois tests existants reçoivent la liste des soignants : le premier attend les lignes complètes, et le troisième compte les `listitem`, puisque `getAllByText` ne trouve plus le message. `App` transmet `schedule.staff`.
+- `ViolationList › falls back to the code of an unknown staff member` : rouge, la ligne commençait par « , mar. 03/11 ». A fait naître le repli `?? violation.staff_id`.
+- Données de test de `WeekGrid` au nouveau format : aucune assertion modifiée.

@@ -38,8 +38,7 @@ def check_daily_rest(shifts: Sequence[Shift], min_rest: timedelta) -> list[Viola
                     staff_id=prev_shift.staff_id,
                     day=next_shift.start.date(),
                     message=(
-                        f"Soignant {prev_shift.staff_id} :"
-                        f" repos de {format_duration(rest_duration)}"
+                        f"Repos de {format_duration(rest_duration)}"
                         f" inférieur à {format_duration(min_rest)}."
                     ),
                 )
@@ -77,9 +76,7 @@ def check_consecutive_nights(shifts: Sequence[Shift], max_nights: int) -> list[V
                     category=RuleCategory.COLLECTIVE,
                     staff_id=prev_shift.staff_id,
                     day=next_shift.start.date(),
-                    message=(
-                        f"Soignant {prev_shift.staff_id} : plus de {max_nights} nuits consécutives."
-                    ),
+                    message=f"Plus de {max_nights} nuits consécutives.",
                 )
             )
     return violations
@@ -111,8 +108,7 @@ def check_weekly_hours(
                     staff_id=staff_id,
                     day=date.fromisocalendar(iso_year, iso_week, 1),
                     message=(
-                        f"Soignant {staff_id} :"
-                        f" durée hebdomadaire de {format_duration(total_duration)}"
+                        f"Durée hebdomadaire de {format_duration(total_duration)}"
                         f" supérieure à {format_duration(max_duration)}."
                     ),
                 )
@@ -142,10 +138,7 @@ def check_day_off_requests(
                     category=RuleCategory.INDIVIDUAL,
                     staff_id=request.staff_id,
                     day=request.day,
-                    message=(
-                        f"Soignant {request.staff_id} : poste le {request.day:%d/%m/%Y},"
-                        " jour de repos demandé."
-                    ),
+                    message="Poste un jour de repos demandé.",
                 )
             )
 

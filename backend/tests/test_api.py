@@ -56,7 +56,7 @@ def test_daily_rest_violation_is_returned_as_json(api_client):
                 "category": "légale",
                 "staff_id": "nurse-1",
                 "day": "2026-11-03",
-                "message": "Soignant nurse-1 : repos de 11:00 inférieur à 12:00.",
+                "message": "Repos de 11:00 inférieur à 12:00.",
             }
         ]
     }
