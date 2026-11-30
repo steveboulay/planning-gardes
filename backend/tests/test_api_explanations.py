@@ -106,3 +106,15 @@ def test_explanation_request_requires_the_violation(api_client):
 
     assert response.status_code == 400
     assert set(response.json()) == {"staff_id", "day", "rule"}
+
+
+@pytest.mark.usefixtures("short_rest")
+def test_configured_model_and_token_cap_are_sent(api_client, ai, settings):
+    settings.EXPLANATIONS_MODEL = "claude-sonnet-5-5"
+    settings.EXPLANATIONS_MAX_TOKENS = 250
+    ai.response = ai.reply_json(VALID_ANSWER)
+
+    explain(api_client)
+
+    assert ai.sent["model"] == "claude-sonnet-5-5"
+    assert ai.sent["max_tokens"] == 250
