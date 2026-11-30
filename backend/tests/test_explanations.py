@@ -47,3 +47,14 @@ def test_request_is_capped_by_max_tokens(fake_anthropic):
 
     assert fake_anthropic.sent["max_tokens"] == 123
     assert fake_anthropic.sent["model"] == "claude-sonnet-5-5"
+
+
+def test_request_disables_thinking_and_asks_for_json(fake_anthropic):
+    fake_anthropic.response = fake_anthropic.reply_json(VALID_ANSWER)
+
+    explain(fake_anthropic)
+
+    assert fake_anthropic.sent["thinking"] == {"type": "disabled"}
+    response_format = fake_anthropic.sent["output_config"]["format"]
+    assert response_format["type"] == "json_schema"
+    assert response_format["schema"]["required"] == ["rule", "explanation"]
