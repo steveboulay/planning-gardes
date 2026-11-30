@@ -90,6 +90,8 @@ def validated_explanation(message: Message, violation: Violation) -> str:
         payload = json.loads(texts[0])
     except json.JSONDecodeError as error:
         raise ExplanationError("réponse qui n'est pas du JSON") from error
+    if not isinstance(payload, dict) or not isinstance(payload.get("explanation"), str):
+        raise ExplanationError("explication absente")
     return payload["explanation"]
 
 
