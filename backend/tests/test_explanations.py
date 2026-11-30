@@ -115,3 +115,10 @@ def test_response_with_two_texts_is_rejected(fake_anthropic):
 
     with pytest.raises(ExplanationError):
         explain(fake_anthropic)
+
+
+def test_response_that_is_not_json_is_rejected(fake_anthropic):
+    fake_anthropic.response = fake_anthropic.reply(VALID_ANSWER["explanation"])
+
+    with pytest.raises(ExplanationError):
+        explain(fake_anthropic)
