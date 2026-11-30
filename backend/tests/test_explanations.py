@@ -1,6 +1,7 @@
 import json
 from datetime import date, datetime
 
+import httpx2
 import pytest
 
 from explanations.explainer import SYSTEM_PROMPT, ExplanationError, explain_violation
@@ -176,3 +177,12 @@ def test_explanation_at_maximum_length_is_accepted(fake_anthropic):
     )
 
     assert explain(fake_anthropic) == explanation
+
+
+def test_api_error_is_raised_as_explanation_error(fake_anthropic):
+    fake_anthropic.response = httpx2.Response(
+        529, json={"type": "error", "error": {"type": "overloaded_error", "message": "Overloaded"}}
+    )
+
+    with pytest.raises(ExplanationError):
+        explain(fake_anthropic)
