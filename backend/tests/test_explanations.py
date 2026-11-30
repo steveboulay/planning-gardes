@@ -1,3 +1,4 @@
+import json
 from datetime import date, datetime
 
 import pytest
@@ -103,6 +104,14 @@ def test_refusal_is_rejected(fake_anthropic):
 
 def test_response_without_text_is_rejected(fake_anthropic):
     fake_anthropic.response = fake_anthropic.reply()
+
+    with pytest.raises(ExplanationError):
+        explain(fake_anthropic)
+
+
+def test_response_with_two_texts_is_rejected(fake_anthropic):
+    answer = json.dumps(VALID_ANSWER, ensure_ascii=False)
+    fake_anthropic.response = fake_anthropic.reply(answer, answer)
 
     with pytest.raises(ExplanationError):
         explain(fake_anthropic)
