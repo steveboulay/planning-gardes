@@ -97,3 +97,12 @@ def test_engine_message_is_returned_without_api_key(api_client, monkeypatch, fak
         "source": "moteur",
     }
     assert fake_anthropic.requests == []
+
+
+def test_explanation_request_requires_the_violation(api_client):
+    response = api_client.post(
+        reverse("explain-violation"), {"start": "2026-11-02", "end": "2026-11-08"}, format="json"
+    )
+
+    assert response.status_code == 400
+    assert set(response.json()) == {"staff_id", "day", "rule"}
