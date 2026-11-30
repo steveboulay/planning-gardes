@@ -69,3 +69,15 @@ def test_unknown_violation_is_not_sent_to_the_ai(api_client, short_rest, ai):
 
     assert response.status_code == 404
     assert ai.requests == []
+
+
+def test_engine_message_is_returned_when_the_ai_answer_is_rejected(api_client, short_rest, ai):
+    ai.response = ai.reply('{"rule": "repos_quotidien", "explan', stop_reason="max_tokens")
+
+    response = explain(api_client)
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "explanation": "Repos de 11:00 inférieur à 12:00.",
+        "source": "moteur",
+    }
