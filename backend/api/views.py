@@ -103,6 +103,8 @@ class ExplainViolationView(APIView):
         )
         if violation is None:
             raise NotFound("Aucune infraction ne correspond à cette demande.")
+        if not settings.EXPLANATIONS_API_KEY:
+            return Response({"explanation": violation.message, "source": "moteur"})
         try:
             with anthropic_client() as client:
                 explanation = explain_violation(
