@@ -12,6 +12,7 @@ from api.serializers import (
     StoredShiftSerializer,
     ViolationSerializer,
 )
+from planning_rules import models as engine
 from planning_rules.models import DEFAULT_CONFIG
 from planning_rules.rules import check_schedule
 from schedules.models import DayOffRequest, Shift, ShiftQuerySet, StaffMember
@@ -50,12 +51,21 @@ class ShiftListView(ListAPIView):
         return Shift.objects.starting_between(start, end)
 
 
+def stored_schedule(
+    start: date, end: date
+) -> tuple[list[engine.Shift], list[engine.DayOffRequest]]:
+    """Postes et demandes de repos enregistrés de la période, convertis pour le moteur."""
+
+    shifts = [shift.to_engine() for shift in Shift.objects.starting_between(start, end)]
+    day_off_requests = [
+        day_off.to_engine() for day_off in DayOffRequest.objects.between(start, end)
+    ]
+    return shifts, day_off_requests
+
+
 class StoredViolationsView(APIView):
     def get(self, request: Request) -> Response:
         start, end = validated_period(request)
-        shifts = [shift.to_engine() for shift in Shift.objects.starting_between(start, end)]
-        day_off_requests = [
-            day_off.to_engine() for day_off in DayOffRequest.objects.between(start, end)
-        ]
+        shifts, day_off_requests = stored_schedule(start, end)
         violations = check_schedule(shifts=shifts, requests=day_off_requests)
         return Response({"violations": ViolationSerializer(violations, many=True).data})
