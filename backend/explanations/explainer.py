@@ -5,6 +5,7 @@ from collections.abc import Sequence
 
 import anthropic
 
+from planning_rules.formatting import format_duration
 from planning_rules.models import DayOffRequest, RulesConfig, Shift, Violation
 
 # Forme imposée à la réponse du modèle. L'API refuse minLength et maxLength :
@@ -18,6 +19,53 @@ EXPLANATION_SCHEMA = {
     "required": ["rule", "explanation"],
     "additionalProperties": False,
 }
+
+
+SYSTEM_PROMPT = (
+    "Tu expliques à un cadre de santé, en français, pourquoi un planning de gardes enfreint"
+    " une règle. Tu t'appuies uniquement sur les données fournies, sans rien inventer."
+    " Tu écris deux ou trois phrases, sans mise en forme. Tu ne proposes pas de nouveau"
+    " planning. Tu ne désignes pas le soignant : la page affiche déjà son nom."
+)
+
+
+def build_prompt(
+    violation: Violation,
+    shifts: Sequence[Shift],
+    requests: Sequence[DayOffRequest],
+    config: RulesConfig,
+) -> str:
+    """Consigne et données envoyées au modèle, sans identifiant de soignant.
+
+    Les données sont l'infraction, les seuils, les postes et les demandes de repos.
+    """
+
+    data = {
+        "violation": {
+            "rule": violation.rule,
+            "category": violation.category.value,
+            "day": violation.day.isoformat(),
+            "message": violation.message,
+        },
+        "thresholds": {
+            "min_daily_rest": format_duration(config.min_daily_rest),
+            "max_consecutive_nights": config.max_consecutive_nights,
+            "max_weekly_duration": format_duration(config.max_weekly_duration),
+        },
+        "shifts": [
+            {
+                "start": shift.start.isoformat(),
+                "end": shift.end.isoformat(),
+                "kind": shift.kind.value,
+            }
+            for shift in sorted(shifts, key=lambda shift: shift.start)
+        ],
+        "day_off_requests": [request.day.isoformat() for request in requests],
+    }
+    return (
+        "Explique l'infraction suivante. Recopie son code de règle dans le champ rule.\n"
+        f"<planning>\n{json.dumps(data, ensure_ascii=False, indent=2)}\n</planning>"
+    )
 
 
 def explain_violation(
@@ -35,8 +83,9 @@ def explain_violation(
     message = client.messages.create(
         model=model,
         max_tokens=max_tokens,
+        system=SYSTEM_PROMPT,
         thinking={"type": "disabled"},
         output_config={"format": {"type": "json_schema", "schema": EXPLANATION_SCHEMA}},
-        messages=[{"role": "user", "content": violation.message}],
+        messages=[{"role": "user", "content": build_prompt(violation, shifts, requests, config)}],
     )
     return json.loads(message.content[0].text)["explanation"]
