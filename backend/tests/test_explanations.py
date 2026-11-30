@@ -138,3 +138,18 @@ def test_response_without_explanation_is_rejected(fake_anthropic, answer):
 
     with pytest.raises(ExplanationError):
         explain(fake_anthropic)
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        {**VALID_ANSWER, "rule": "desiderata"},
+        {"explanation": VALID_ANSWER["explanation"]},
+    ],
+    ids=["other_rule", "missing_rule"],
+)
+def test_explanation_of_another_rule_is_rejected(fake_anthropic, answer):
+    fake_anthropic.response = fake_anthropic.reply_json(answer)
+
+    with pytest.raises(ExplanationError):
+        explain(fake_anthropic)
