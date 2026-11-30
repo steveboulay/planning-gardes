@@ -62,3 +62,10 @@ def test_stored_violation_is_explained_by_the_ai(api_client, short_rest, ai):
 
     assert response.status_code == 200
     assert response.json() == {"explanation": VALID_ANSWER["explanation"], "source": "ia"}
+
+
+def test_unknown_violation_is_not_sent_to_the_ai(api_client, short_rest, ai):
+    response = explain(api_client, rule="desiderata")
+
+    assert response.status_code == 404
+    assert ai.requests == []
