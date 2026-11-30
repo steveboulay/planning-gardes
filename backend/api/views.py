@@ -2,6 +2,7 @@ from datetime import date
 
 import anthropic
 from django.conf import settings
+from rest_framework.exceptions import NotFound
 from rest_framework.generics import ListAPIView
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -92,11 +93,16 @@ class ExplainViolationView(APIView):
         data = serializer.validated_data
         shifts, day_off_requests = stored_schedule(data["start"], data["end"])
         violation = next(
-            violation
-            for violation in check_schedule(shifts=shifts, requests=day_off_requests)
-            if (violation.staff_id, violation.day, violation.rule)
-            == (data["staff_id"], data["day"], data["rule"])
+            (
+                violation
+                for violation in check_schedule(shifts=shifts, requests=day_off_requests)
+                if (violation.staff_id, violation.day, violation.rule)
+                == (data["staff_id"], data["day"], data["rule"])
+            ),
+            None,
         )
+        if violation is None:
+            raise NotFound("Aucune infraction ne correspond à cette demande.")
         with anthropic_client() as client:
             explanation = explain_violation(
                 client,
