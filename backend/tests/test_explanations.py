@@ -160,3 +160,10 @@ def test_blank_explanation_is_rejected(fake_anthropic):
 
     with pytest.raises(ExplanationError):
         explain(fake_anthropic)
+
+
+def test_explanation_above_maximum_length_is_rejected(fake_anthropic):
+    fake_anthropic.response = fake_anthropic.reply_json({**VALID_ANSWER, "explanation": "a" * 601})
+
+    with pytest.raises(ExplanationError):
+        explain(fake_anthropic)
