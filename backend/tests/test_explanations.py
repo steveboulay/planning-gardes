@@ -73,3 +73,13 @@ def test_prompt_contains_the_violation_and_the_schedule_of_its_staff_member(fake
     assert "2026-11-03T07:00:00" in prompt
     assert '"12:00"' in prompt
     assert "2026-11-06" in prompt
+
+
+def test_prompt_leaves_out_other_staff_members(fake_anthropic):
+    fake_anthropic.response = fake_anthropic.reply_json(VALID_ANSWER)
+
+    explain(fake_anthropic)
+
+    prompt = fake_anthropic.sent["messages"][0]["content"]
+    assert "2026-11-04T20:00:00" not in prompt
+    assert "2026-11-07" not in prompt
