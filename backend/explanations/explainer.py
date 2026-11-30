@@ -11,7 +11,6 @@ from planning_rules.models import DayOffRequest, RulesConfig, Shift, Violation
 
 MAX_EXPLANATION_LENGTH = 600
 
-
 # Forme imposée à la réponse du modèle. L'API refuse minLength et maxLength :
 # la longueur de l'explication sera contrôlée dans le code.
 EXPLANATION_SCHEMA = {
