@@ -1,0 +1,40 @@
+from datetime import date, datetime
+
+from explanations.explainer import explain_violation
+from planning_rules.models import DEFAULT_CONFIG, DayOffRequest, Shift, ShiftKind
+from planning_rules.rules import check_schedule
+
+SHIFTS = [
+    Shift("nurse-1", datetime(2026, 11, 2, 8, 0), datetime(2026, 11, 2, 20, 0), ShiftKind.DAY),
+    Shift("nurse-1", datetime(2026, 11, 3, 7, 0), datetime(2026, 11, 3, 19, 0), ShiftKind.DAY),
+    Shift("nurse-2", datetime(2026, 11, 4, 20, 0), datetime(2026, 11, 5, 8, 0), ShiftKind.NIGHT),
+]
+REQUESTS = [
+    DayOffRequest("nurse-1", date(2026, 11, 6)),
+    DayOffRequest("nurse-2", date(2026, 11, 7)),
+]
+VIOLATION = check_schedule(SHIFTS, REQUESTS)[0]
+VALID_ANSWER = {
+    "rule": "repos_quotidien",
+    "explanation": "Il n'y a que 11 heures entre la fin du poste de lundi et celui de mardi.",
+}
+
+
+def explain(fake_anthropic, max_tokens=400, model="claude-haiku-5-5"):
+    """Fait expliquer l'infraction de repos de nurse-1 par la fausse API."""
+
+    return explain_violation(
+        fake_anthropic.client,
+        VIOLATION,
+        SHIFTS,
+        REQUESTS,
+        DEFAULT_CONFIG,
+        model=model,
+        max_tokens=max_tokens,
+    )
+
+
+def test_explanation_is_read_from_the_json_response(fake_anthropic):
+    fake_anthropic.response = fake_anthropic.reply_json(VALID_ANSWER)
+
+    assert explain(fake_anthropic) == VALID_ANSWER["explanation"]
