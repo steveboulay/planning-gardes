@@ -55,7 +55,8 @@ def explain(api_client, **changes):
     return api_client.post(reverse("explain-violation"), {**REQUEST, **changes}, format="json")
 
 
-def test_stored_violation_is_explained_by_the_ai(api_client, short_rest, ai):
+@pytest.mark.usefixtures("short_rest")
+def test_stored_violation_is_explained_by_the_ai(api_client, ai):
     ai.response = ai.reply_json(VALID_ANSWER)
 
     response = explain(api_client)
@@ -64,14 +65,16 @@ def test_stored_violation_is_explained_by_the_ai(api_client, short_rest, ai):
     assert response.json() == {"explanation": VALID_ANSWER["explanation"], "source": "ia"}
 
 
-def test_unknown_violation_is_not_sent_to_the_ai(api_client, short_rest, ai):
+@pytest.mark.usefixtures("short_rest")
+def test_unknown_violation_is_not_sent_to_the_ai(api_client, ai):
     response = explain(api_client, rule="desiderata")
 
     assert response.status_code == 404
     assert ai.requests == []
 
 
-def test_engine_message_is_returned_when_the_ai_answer_is_rejected(api_client, short_rest, ai):
+@pytest.mark.usefixtures("short_rest")
+def test_engine_message_is_returned_when_the_ai_answer_is_rejected(api_client, ai):
     ai.response = ai.reply('{"rule": "repos_quotidien", "explan', stop_reason="max_tokens")
 
     response = explain(api_client)
