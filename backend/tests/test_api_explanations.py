@@ -84,3 +84,16 @@ def test_engine_message_is_returned_when_the_ai_answer_is_rejected(api_client, a
         "explanation": "Repos de 11:00 inférieur à 12:00.",
         "source": "moteur",
     }
+
+
+@pytest.mark.usefixtures("short_rest")
+def test_engine_message_is_returned_without_api_key(api_client, monkeypatch, fake_anthropic):
+    monkeypatch.setattr(views, "anthropic_client", lambda: fake_anthropic.client)
+
+    response = explain(api_client)
+
+    assert response.json() == {
+        "explanation": "Repos de 11:00 inférieur à 12:00.",
+        "source": "moteur",
+    }
+    assert fake_anthropic.requests == []
