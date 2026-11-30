@@ -1,0 +1,64 @@
+from datetime import datetime, timedelta
+
+import pytest
+from django.urls import reverse
+
+from api import views
+from schedules.models import Shift, StaffMember
+
+pytestmark = pytest.mark.django_db
+
+REQUEST = {
+    "start": "2026-11-02",
+    "end": "2026-11-08",
+    "staff_id": "nurse-1",
+    "day": "2026-11-03",
+    "rule": "repos_quotidien",
+}
+VALID_ANSWER = {
+    "rule": "repos_quotidien",
+    "explanation": "Il n'y a que 11 heures entre la fin du poste de lundi et celui de mardi.",
+}
+
+
+def store_shift(staff: StaffMember, start: datetime, hours: int = 12, kind: str = "jour") -> Shift:
+    """Enregistre un poste en base et le retourne.
+
+    Un poste par défaut est un poste de jour de 12 heures.
+    """
+
+    return Shift.objects.create(
+        staff=staff, start=start, end=start + timedelta(hours=hours), kind=kind
+    )
+
+
+@pytest.fixture
+def short_rest(nurse) -> None:
+    """Deux postes de nurse-1 séparés de 11 heures : une infraction de repos le mardi 3."""
+
+    store_shift(nurse, datetime(2026, 11, 2, 8, 0))
+    store_shift(nurse, datetime(2026, 11, 3, 7, 0))
+
+
+@pytest.fixture
+def ai(settings, monkeypatch, fake_anthropic):
+    """Une clé de test, et la fausse API à la place du vrai client."""
+
+    settings.EXPLANATIONS_API_KEY = "cle-de-test"
+    monkeypatch.setattr(views, "anthropic_client", lambda: fake_anthropic.client)
+    return fake_anthropic
+
+
+def explain(api_client, **changes):
+    """Demande l'explication de l'infraction de REQUEST, modifiée par `changes`."""
+
+    return api_client.post(reverse("explain-violation"), {**REQUEST, **changes}, format="json")
+
+
+def test_stored_violation_is_explained_by_the_ai(api_client, short_rest, ai):
+    ai.response = ai.reply_json(VALID_ANSWER)
+
+    response = explain(api_client)
+
+    assert response.status_code == 200
+    assert response.json() == {"explanation": VALID_ANSWER["explanation"], "source": "ia"}
