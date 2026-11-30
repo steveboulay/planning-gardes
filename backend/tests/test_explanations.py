@@ -1,6 +1,8 @@
 from datetime import date, datetime
 
-from explanations.explainer import SYSTEM_PROMPT, explain_violation
+import pytest
+
+from explanations.explainer import SYSTEM_PROMPT, ExplanationError, explain_violation
 from planning_rules.models import DEFAULT_CONFIG, DayOffRequest, Shift, ShiftKind
 from planning_rules.rules import check_schedule
 
@@ -83,3 +85,10 @@ def test_prompt_leaves_out_other_staff_members(fake_anthropic):
     prompt = fake_anthropic.sent["messages"][0]["content"]
     assert "2026-11-04T20:00:00" not in prompt
     assert "2026-11-07" not in prompt
+
+
+def test_truncated_response_is_rejected(fake_anthropic):
+    fake_anthropic.response = fake_anthropic.reply_json(VALID_ANSWER, stop_reason="max_tokens")
+
+    with pytest.raises(ExplanationError):
+        explain(fake_anthropic)
