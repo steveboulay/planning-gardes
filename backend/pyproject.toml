@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Vérificateur de règles de planning de gardes"
 requires-python = ">=3.13"
 dependencies = [
+    "anthropic>=2.14.0",
     "django>=6.1.3",
     "djangorestframework>=3.18.3",
     "psycopg[binary]>=3.3.9",
@@ -11,6 +12,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "httpx2>=2.16.2",
     "pytest>=9.2.0",
     "pytest-django>=4.14.0",
     "ruff>=0.17.4",
