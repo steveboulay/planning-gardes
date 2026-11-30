@@ -1,3 +1,4 @@
+import logging
 from datetime import datetime, timedelta
 
 import pytest
@@ -129,3 +130,13 @@ def test_staff_member_is_not_identified_to_the_ai(api_client, ai):
     body = ai.requests[0].content.decode()
     for identifier in ["nurse-1", "Alice", "Martin"]:
         assert identifier not in body
+
+
+@pytest.mark.usefixtures("short_rest")
+def test_rejected_answer_is_logged(api_client, ai, caplog):
+    ai.response = ai.reply_json({**VALID_ANSWER, "rule": "desiderata"})
+
+    with caplog.at_level(logging.WARNING, logger="api.views"):
+        explain(api_client)
+
+    assert "autre règle" in caplog.text
