@@ -86,7 +86,11 @@ def validated_explanation(message: Message, violation: Violation) -> str:
     texts = [block.text for block in message.content if block.type == "text"]
     if len(texts) != 1:
         raise ExplanationError(f"{len(texts)} blocs de texte au lieu d'un")
-    return json.loads(texts[0])["explanation"]
+    try:
+        payload = json.loads(texts[0])
+    except json.JSONDecodeError as error:
+        raise ExplanationError("réponse qui n'est pas du JSON") from error
+    return payload["explanation"]
 
 
 def explain_violation(
