@@ -186,3 +186,10 @@ def test_api_error_is_raised_as_explanation_error(fake_anthropic):
 
     with pytest.raises(ExplanationError):
         explain(fake_anthropic)
+
+
+def test_network_error_is_raised_as_explanation_error(fake_anthropic):
+    fake_anthropic.response = httpx2.ConnectError("connexion refusée")
+
+    with pytest.raises(ExplanationError):
+        explain(fake_anthropic)
