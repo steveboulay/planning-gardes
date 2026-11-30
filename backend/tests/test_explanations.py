@@ -122,3 +122,19 @@ def test_response_that_is_not_json_is_rejected(fake_anthropic):
 
     with pytest.raises(ExplanationError):
         explain(fake_anthropic)
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        {"rule": "repos_quotidien"},
+        {"rule": "repos_quotidien", "explanation": 42},
+        ["repos_quotidien", "Il n'y a que 11 heures entre les deux postes."],
+    ],
+    ids=["missing", "not_text", "not_an_object"],
+)
+def test_response_without_explanation_is_rejected(fake_anthropic, answer):
+    fake_anthropic.response = fake_anthropic.reply(json.dumps(answer, ensure_ascii=False))
+
+    with pytest.raises(ExplanationError):
+        explain(fake_anthropic)
