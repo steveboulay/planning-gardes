@@ -118,3 +118,14 @@ def test_configured_model_and_token_cap_are_sent(api_client, ai, settings):
 
     assert ai.sent["model"] == "claude-sonnet-5-5"
     assert ai.sent["max_tokens"] == 250
+
+
+@pytest.mark.usefixtures("short_rest")
+def test_staff_member_is_not_identified_to_the_ai(api_client, ai):
+    ai.response = ai.reply_json(VALID_ANSWER)
+
+    explain(api_client)
+
+    body = ai.requests[0].content.decode()
+    for identifier in ["nurse-1", "Alice", "Martin"]:
+        assert identifier not in body
