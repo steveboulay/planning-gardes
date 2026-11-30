@@ -16,7 +16,7 @@ from api.serializers import (
     StoredShiftSerializer,
     ViolationSerializer,
 )
-from explanations.explainer import explain_violation
+from explanations.explainer import ExplanationError, explain_violation
 from planning_rules import models as engine
 from planning_rules.models import DEFAULT_CONFIG
 from planning_rules.rules import check_schedule
@@ -103,14 +103,17 @@ class ExplainViolationView(APIView):
         )
         if violation is None:
             raise NotFound("Aucune infraction ne correspond à cette demande.")
-        with anthropic_client() as client:
-            explanation = explain_violation(
-                client,
-                violation,
-                shifts,
-                day_off_requests,
-                DEFAULT_CONFIG,
-                model=settings.EXPLANATIONS_MODEL,
-                max_tokens=settings.EXPLANATIONS_MAX_TOKENS,
-            )
+        try:
+            with anthropic_client() as client:
+                explanation = explain_violation(
+                    client,
+                    violation,
+                    shifts,
+                    day_off_requests,
+                    DEFAULT_CONFIG,
+                    model=settings.EXPLANATIONS_MODEL,
+                    max_tokens=settings.EXPLANATIONS_MAX_TOKENS,
+                )
+        except ExplanationError:
+            return Response({"explanation": violation.message, "source": "moteur"})
         return Response({"explanation": explanation, "source": "ia"})
