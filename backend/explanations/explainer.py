@@ -83,7 +83,10 @@ def validated_explanation(message: Message, violation: Violation) -> str:
 
     if message.stop_reason != "end_turn":
         raise ExplanationError(f"réponse interrompue ({message.stop_reason})")
-    return json.loads(message.content[0].text)["explanation"]
+    texts = [block.text for block in message.content if block.type == "text"]
+    if len(texts) != 1:
+        raise ExplanationError(f"{len(texts)} blocs de texte au lieu d'un")
+    return json.loads(texts[0])["explanation"]
 
 
 def explain_violation(
