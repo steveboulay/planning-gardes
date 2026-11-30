@@ -1,3 +1,4 @@
+import logging
 from datetime import date
 
 import anthropic
@@ -21,6 +22,8 @@ from planning_rules import models as engine
 from planning_rules.models import DEFAULT_CONFIG
 from planning_rules.rules import check_schedule
 from schedules.models import DayOffRequest, Shift, ShiftQuerySet, StaffMember
+
+logger = logging.getLogger(__name__)
 
 
 class CheckScheduleView(APIView):
@@ -116,6 +119,7 @@ class ExplainViolationView(APIView):
                     model=settings.EXPLANATIONS_MODEL,
                     max_tokens=settings.EXPLANATIONS_MAX_TOKENS,
                 )
-        except ExplanationError:
+        except ExplanationError as error:
+            logger.warning("Explication de l'IA écartée : %s", error)
             return Response({"explanation": violation.message, "source": "moteur"})
         return Response({"explanation": explanation, "source": "ia"})
