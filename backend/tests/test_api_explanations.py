@@ -96,6 +96,7 @@ def test_engine_message_is_returned_when_the_ai_answer_is_rejected(api_client, a
     assert response.json() == {
         "explanation": "Repos de 11:00 inférieur à 12:00.",
         "source": "moteur",
+        "reason": "ia_indisponible",
     }
 
 
@@ -108,6 +109,7 @@ def test_engine_message_is_returned_without_api_key(api_client, monkeypatch, fak
     assert response.json() == {
         "explanation": "Repos de 11:00 inférieur à 12:00.",
         "source": "moteur",
+        "reason": "non_configuree",
     }
     assert fake_anthropic.requests == []
 
