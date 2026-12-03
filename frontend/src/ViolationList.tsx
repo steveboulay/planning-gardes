@@ -27,9 +27,11 @@ type ViolationItemState =
 /** Une ligne de la liste : l'infraction, puis son explication à la demande. */
 function ViolationItem({ start, end, staffName, violation }: ViolationItemProps) {
   const [state, setState] = useState<ViolationItemState>({ status: "idle" });
+  const canRequest = state.status === "idle";
 
   async function handleExplain() {
     try {
+      if (!canRequest) return;
       setState({ status: "loading" });
       const result = await explainViolation(start, end, violation);
       setState({ status: "done", result });
@@ -42,11 +44,9 @@ function ViolationItem({ start, end, staffName, violation }: ViolationItemProps)
     <li>
       <strong>{staffName}</strong>, {formatDayHeader(violation.day)} : {violation.message}{" "}
       {state.status === "loading" && <p>Explication en cours…</p>}
-      {state.status === "idle" && (
-        <button type="button" onClick={handleExplain}>
-          Expliquer
-        </button>
-      )}
+      <button type="button" onClick={handleExplain} aria-disabled={!canRequest}>
+        Expliquer
+      </button>
       {state.status === "done" && state.result.source === "ia" && (
         <p>
           {state.result.explanation}{" "}
