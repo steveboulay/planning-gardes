@@ -37,12 +37,15 @@ function ViolationItem({ start, end, staffName, violation }: ViolationItemProps)
           Expliquer
         </button>
       )}
-      {state.status === "done" && (
-        <p>
-          {state.result.explanation}{" "}
-          <span className="ai-label">Explication générée par IA, à vérifier.</span>
-        </p>
-      )}
+      {state.status === "done" &&
+        (state.result.source === "ia" ? (
+          <p>
+            {state.result.explanation}{" "}
+            <span className="ai-label">Explication générée par IA, à vérifier.</span>
+          </p>
+        ) : (
+          <p>Explication indisponible pour le moment.</p>
+        ))}
     </li>
   );
 }
