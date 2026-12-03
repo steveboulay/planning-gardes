@@ -177,4 +177,33 @@ describe("App", () => {
 
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
+
+  it("asks the explanation of a violation for the displayed week", async () => {
+    const fetchMock = mockApi({
+      ...weekResponses("2026-11-02", "2026-11-08"),
+      "/api/schedule/violations/?start=2026-11-02&end=2026-11-08": {
+        violations: [
+          {
+            rule: "repos_quotidien",
+            category: "légale",
+            staff_id: "nurse-1",
+            day: "2026-11-03",
+            message: "Repos de 11:00 inférieur à 12:00.",
+          },
+        ],
+      },
+      "/api/schedule/violations/explain/": { explanation: "Repos trop court.", source: "ia" },
+    });
+    render(<App initialDate="2026-11-04" />);
+
+    await userEvent.click(await screen.findByRole("button", { name: "Expliquer" }));
+
+    expect(await screen.findByText("Repos trop court.", { exact: false })).toBeInTheDocument();
+    const [url, init] = fetchMock.mock.calls.at(-1) ?? [];
+    expect(url).toBe("/api/schedule/violations/explain/");
+    expect(JSON.parse(String(init?.body))).toMatchObject({
+      start: "2026-11-02",
+      end: "2026-11-08",
+    });
+  });
 });
