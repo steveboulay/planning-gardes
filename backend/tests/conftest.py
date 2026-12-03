@@ -5,6 +5,7 @@ import httpx2
 import pytest
 from rest_framework.test import APIClient
 
+from api import views
 from schedules.models import StaffMember
 
 
@@ -31,6 +32,16 @@ def no_anthropic_api_key(settings) -> None:
     """Vide la clé de l'API pour tous les tests, même si elle est définie dans le terminal."""
 
     settings.EXPLANATIONS_API_KEY = ""
+
+
+@pytest.fixture(autouse=True)
+def no_real_anthropic_client(monkeypatch) -> None:
+    """Fait échouer tout test qui créerait le vrai client de l'API au lieu du faux."""
+
+    def forbidden_client() -> anthropic.Anthropic:
+        pytest.fail("Client réel de l'API Anthropic : utiliser la fixture fake_anthropic.")
+
+    monkeypatch.setattr(views, "anthropic_client", forbidden_client)
 
 
 class FakeAnthropicApi:
