@@ -31,11 +31,18 @@ export type WeekSchedule = {
   violations: Violation[];
 };
 
-/** Explication d'une infraction : par l'IA, ou le message du moteur quand l'IA n'a rien donné. */
-export type Explanation = {
-  explanation: string;
-  source: "ia" | "moteur";
-};
+/**
+ * Explication d'une infraction. Avec la source « moteur », le message du moteur remplace celui de
+ * l'IA, et reason dit pourquoi : clé absente (non_configuree), ou appel échoué ou réponse écartée
+ * (ia_indisponible).
+ */
+export type Explanation =
+  | { source: "ia"; explanation: string }
+  | {
+      source: "moteur";
+      explanation: string;
+      reason: "ia_indisponible" | "non_configuree";
+    };
 
 /** Corps JSON d'une réponse ; fetch ne lève rien sur un 404 ou un 500, d'où le contrôle. */
 async function jsonOf<T>(url: string, response: Response): Promise<T> {

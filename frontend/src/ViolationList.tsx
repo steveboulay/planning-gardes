@@ -24,14 +24,43 @@ type ViolationItemState =
   | { status: "done"; result: Explanation }
   | { status: "failed" };
 
+/** Ce qui s'affiche sous l'infraction, selon où en est la demande d'explication. */
+function ExplanationContent({ state }: { state: ViolationItemState }) {
+  switch (state.status) {
+    case "idle":
+      return null;
+    case "loading":
+      return <p>Explication en cours…</p>;
+    case "done":
+      if (state.result.source === "ia") {
+        return (
+          <p>
+            {state.result.explanation}{" "}
+            <span className="ai-label">Explication générée par IA, à vérifier.</span>
+          </p>
+        );
+      }
+      if (state.result.reason === "non_configuree") {
+        return <p>L'explication par l'IA n'est pas activée sur ce serveur.</p>;
+      }
+      return <p>Explication indisponible pour le moment.</p>;
+    case "failed":
+      return <p>Explication indisponible pour le moment.</p>;
+    default:
+      return state satisfies never;
+  }
+}
+
 /** Une ligne de la liste : l'infraction, puis son explication à la demande. */
 function ViolationItem({ start, end, staffName, violation }: ViolationItemProps) {
   const [state, setState] = useState<ViolationItemState>({ status: "idle" });
   const canRequest = state.status === "idle";
 
   async function handleExplain() {
+    if (!canRequest) {
+      return;
+    }
     try {
-      if (!canRequest) return;
       setState({ status: "loading" });
       const result = await explainViolation(start, end, violation);
       setState({ status: "done", result });
@@ -43,18 +72,10 @@ function ViolationItem({ start, end, staffName, violation }: ViolationItemProps)
   return (
     <li>
       <strong>{staffName}</strong>, {formatDayHeader(violation.day)} : {violation.message}{" "}
-      {state.status === "loading" && <p>Explication en cours…</p>}
       <button type="button" onClick={handleExplain} aria-disabled={!canRequest}>
         Expliquer
       </button>
-      {state.status === "done" && state.result.source === "ia" && (
-        <p>
-          {state.result.explanation}{" "}
-          <span className="ai-label">Explication générée par IA, à vérifier.</span>
-        </p>
-      )}
-      {((state.status === "done" && state.result.source === "moteur") ||
-        state.status === "failed") && <p>Explication indisponible pour le moment.</p>}
+      <ExplanationContent state={state} />
     </li>
   );
 }
