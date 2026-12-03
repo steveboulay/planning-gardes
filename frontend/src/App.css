@@ -71,3 +71,15 @@ nav h2 {
   right: 0;
   left: auto;
 }
+
+.ai-label {
+  font-style: italic;
+  font-size: 0.875rem;
+  color: #57606a;
+}
+
+/* aria-disabled et non disabled : le bouton garde le focus clavier */
+button[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

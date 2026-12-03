@@ -151,3 +151,13 @@ REST_FRAMEWORK = {
     # Évite à DRF de chercher le modèle User de Django pour les visiteurs anonymes
     "UNAUTHENTICATED_USER": None,
 }
+
+
+# Explication des infractions par l'API Anthropic.
+# La clé est lue dans une variable propre au projet : ANTHROPIC_API_KEY, définie dans le
+# terminal, ferait passer la consommation de Claude Code sur le compte API.
+# Sans clé, l'endpoint renvoie le message du moteur, sans appel.
+EXPLANATIONS_API_KEY = os.environ.get("PLANNING_ANTHROPIC_API_KEY", "")
+EXPLANATIONS_MODEL = os.environ.get("PLANNING_ANTHROPIC_MODEL", "claude-haiku-5-5")
+EXPLANATIONS_MAX_TOKENS = 400
+EXPLANATIONS_TIMEOUT = 15.0

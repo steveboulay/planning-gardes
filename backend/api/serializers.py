@@ -97,3 +97,10 @@ class StoredShiftSerializer(serializers.ModelSerializer):
     class Meta:
         model = StoredShift
         fields = ["id", "staff", "start", "end", "kind"]
+
+
+class ExplainViolationSerializer(PeriodSerializer):
+    staff_id = serializers.CharField()
+    day = serializers.DateField()
+    rule = serializers.CharField()
+    message = serializers.CharField()

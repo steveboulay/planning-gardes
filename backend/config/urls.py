@@ -18,12 +18,23 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 
-from api.views import CheckScheduleView, ShiftListView, StaffMemberListView, StoredViolationsView
+from api.views import (
+    CheckScheduleView,
+    ExplainViolationView,
+    ShiftListView,
+    StaffMemberListView,
+    StoredViolationsView,
+)
 
 urlpatterns = [
     path("api/schedule/check/", CheckScheduleView.as_view(), name="check-schedule"),
     path("api/staff/", StaffMemberListView.as_view(), name="staff-list"),
     path("api/shifts/", ShiftListView.as_view(), name="shift-list"),
     path("api/schedule/violations/", StoredViolationsView.as_view(), name="stored-violations"),
+    path(
+        "api/schedule/violations/explain/",
+        ExplainViolationView.as_view(),
+        name="explain-violation",
+    ),
     path("admin/", admin.site.urls),
 ]

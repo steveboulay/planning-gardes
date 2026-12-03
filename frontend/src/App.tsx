@@ -58,7 +58,12 @@ export default function App({ initialDate }: AppProps) {
       {schedule !== null && (
         <>
           <WeekGrid days={days} {...schedule} />
-          <ViolationList staff={schedule.staff} violations={schedule.violations} />
+          <ViolationList
+            staff={schedule.staff}
+            violations={schedule.violations}
+            start={days[0]}
+            end={days[6]}
+          />
         </>
       )}
     </main>
