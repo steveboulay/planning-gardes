@@ -10,7 +10,7 @@ C'est un projet d'apprentissage. Steve vient de PHP / Symfony et d'Angular ; il 
 
 ## Façon de travailler
 
-- **Steve écrit le code et les tests.** Claude découpe le travail, explique, relit comme en revue de code et donne des pistes et les notions utiles. Il n'écrit ni le code de production ni les tests à la place de Steve, sauf demande explicite sur un point précis. Steve doit pouvoir expliquer chaque ligne du dépôt.
+- **Steve écrit le code de production.** Depuis le 3 décembre 2026, Claude peut fournir les tests complets d'un cycle ; pour le code, il donne les pistes et les notions utiles, sans l'écrire à la place de Steve, sauf demande explicite sur un point précis. Claude découpe le travail, explique, relit comme en revue de code, et vérifie chaque cycle sur sa propre implémentation avant de le donner. Steve doit pouvoir expliquer chaque ligne du dépôt, tests compris.
 - **Test d'abord, un test à la fois.** Le test rouge est commité et poussé seul, puis le code qui le fait passer, dans un commit à part. Un pipeline rouge par commit de test est normal.
 - **Un test vert dès son premier lancement ne prouve rien.** On le vérifie en réintroduisant à la main l'erreur qu'il vise, on le voit échouer, puis on remet le code en état.
 - **Chaque condition du code a un test qui échoue sans elle.** Un test de rejet n'enfreint qu'une seule règle à la fois, sinon un autre contrôle le fait passer à tort.
@@ -94,7 +94,7 @@ Module `explanations`, endpoint `POST /api/schedule/violations/explain/`.
 
 - **Le moteur décide, le modèle explique.** Le modèle n'est appelé que pour une infraction trouvée par le moteur dans le planning enregistré, et le message du moteur reste la référence : il est renvoyé dès que l'appel échoue ou que la réponse est écartée.
 - **Ne jamais définir `ANTHROPIC_API_KEY` dans le terminal de la WSL.** Claude Code donnerait la priorité à cette variable sur l'abonnement. La clé du projet s'appelle `PLANNING_ANTHROPIC_API_KEY` et se trouve dans `backend/.env`, ignoré par Git. Ne jamais lire, afficher, copier ni commiter ce fichier.
-- **Aucun test n'appelle la vraie API.** La fixture automatique `no_anthropic_api_key` vide la clé pour tous les tests, et la fixture `fake_anthropic` simule le transport HTTP du vrai client avec `httpx2.MockTransport`. Ne retirer ni l'une ni l'autre ; tout nouveau test passe par `fake_anthropic`. Pas de clé dans la CI.
+- **Aucun test n'appelle la vraie API.** La fixture automatique `no_anthropic_api_key` vide la clé pour tous les tests, la fixture automatique `no_real_anthropic_client` fait échouer tout test qui créerait le vrai client, et la fixture `fake_anthropic` simule le transport HTTP du vrai client avec `httpx2.MockTransport`. N'en retirer aucune ; tout nouveau test passe par `fake_anthropic`. Pas de clé dans la CI.
 - **Aucune donnée qui identifie un soignant** (code ou nom) ne part dans le prompt. `test_staff_member_is_not_identified_to_the_ai` le vérifie.
 - **Requête :** réflexion coupée (`thinking` à `disabled`), sortie JSON imposée par `output_config`, pas de `temperature`, `top_p` ni `top_k`. Toute réponse passe par `validated_explanation`, qui vérifie dans l'ordre la raison d'arrêt, le bloc de texte unique, le JSON, la règle, l'explication non vide et sa longueur.
 
@@ -147,6 +147,6 @@ Depuis l'étape 4 ter, l'IA a deux rôles à ne pas mélanger dans le journal : 
 
 0 socle · 1 moteur de règles · 2 API · 3 persistance PostgreSQL · 4 front · 4 bis messages sans le soignant · 4 ter explication par l'IA · 5 scénarios Playwright et CI complète · v0.1.0 · 6 facultatif (Redux Toolkit, mypy, règles supplémentaires).
 
-Étapes 0 à 4 bis fusionnées. En cours : 4 ter, branche `feat/explications-ia`, merge request !7.
+Étapes 0 à 4 ter fusionnées (4 ter : merge request !7). Prochaine : 5, scénarios Playwright et CI complète.
 
 Les limites listées dans « Choix et limites » du README sont des choix documentés : ne pas les « corriger » sans en parler.
