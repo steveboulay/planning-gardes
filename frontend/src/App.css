@@ -77,3 +77,8 @@ nav h2 {
   font-size: 0.875rem;
   color: #57606a;
 }
+
+button[aria-disabled="true"] {
+  opacity: 0.5; /* ou 0.6 */
+  cursor: not-allowed;
+}
