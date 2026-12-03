@@ -82,5 +82,6 @@ export function explainViolation(
     staff_id: violation.staff_id,
     day: violation.day,
     rule: violation.rule,
+    message: violation.message,
   });
 }
