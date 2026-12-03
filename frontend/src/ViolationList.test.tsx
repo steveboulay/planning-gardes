@@ -134,6 +134,7 @@ describe("ViolationList", () => {
       staff_id: "nurse-1",
       day: "2026-11-03",
       rule: "repos_quotidien",
+      message: "Repos de 11:00 inférieur à 12:00.",
     });
   });
 
