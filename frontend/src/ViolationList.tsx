@@ -48,7 +48,7 @@ function ExplanationContent({ state }: { state: ViolationItemState }) {
       }
       return <p>Explication indisponible pour le moment.</p>;
     case "failed":
-      return <p>Explication indisponible pour le moment.</p>;
+      return <p>La demande d'explication a échoué.</p>;
     default:
       return state satisfies never;
   }
@@ -58,9 +58,10 @@ function ExplanationContent({ state }: { state: ViolationItemState }) {
 function ViolationItem({ start, end, staffName, violation }: ViolationItemProps) {
   const [state, setState] = useState<ViolationItemState>({ status: "idle" });
   const retryable =
-    state.status === "done" &&
-    state.result.source === "moteur" &&
-    state.result.reason === "ia_indisponible";
+    (state.status === "done" &&
+      state.result.source === "moteur" &&
+      state.result.reason === "ia_indisponible") ||
+    state.status === "failed";
   const canRequest = state.status === "idle" || retryable;
 
   async function handleExplain() {
