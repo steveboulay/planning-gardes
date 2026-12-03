@@ -43,6 +43,9 @@ function ExplanationContent({ state }: { state: ViolationItemState }) {
       if (state.result.reason === "non_configuree") {
         return <p>L'explication par l'IA n'est pas activée sur ce serveur.</p>;
       }
+      if (state.result.reason === "ia_indisponible") {
+        return <p>L'IA n'a pas donné d'explication.</p>;
+      }
       return <p>Explication indisponible pour le moment.</p>;
     case "failed":
       return <p>Explication indisponible pour le moment.</p>;
@@ -54,7 +57,11 @@ function ExplanationContent({ state }: { state: ViolationItemState }) {
 /** Une ligne de la liste : l'infraction, puis son explication à la demande. */
 function ViolationItem({ start, end, staffName, violation }: ViolationItemProps) {
   const [state, setState] = useState<ViolationItemState>({ status: "idle" });
-  const canRequest = state.status === "idle";
+  const retryable =
+    state.status === "done" &&
+    state.result.source === "moteur" &&
+    state.result.reason === "ia_indisponible";
+  const canRequest = state.status === "idle" || retryable;
 
   async function handleExplain() {
     if (!canRequest) {
@@ -73,7 +80,7 @@ function ViolationItem({ start, end, staffName, violation }: ViolationItemProps)
     <li>
       <strong>{staffName}</strong>, {formatDayHeader(violation.day)} : {violation.message}{" "}
       <button type="button" onClick={handleExplain} aria-disabled={!canRequest}>
-        Expliquer
+        {retryable ? "Réessayer" : "Expliquer"}
       </button>
       <ExplanationContent state={state} />
     </li>
