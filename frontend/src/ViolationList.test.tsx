@@ -138,18 +138,6 @@ describe("ViolationList", () => {
     });
   });
 
-  it("says when no AI explanation is available", async () => {
-    vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      Response.json({ explanation: "Repos de 11:00 inférieur à 12:00.", source: "moteur" }),
-    );
-    render(<ViolationList {...WEEK} staff={STAFF} violations={[TUESDAY_REST]} />);
-
-    await userEvent.click(screen.getByRole("button", { name: "Expliquer" }));
-
-    expect(await screen.findByText("Explication indisponible pour le moment.")).toBeInTheDocument();
-    expect(screen.queryByText("Explication générée par IA, à vérifier.")).not.toBeInTheDocument();
-  });
-
   it.each([
     {
       failure: "a network error",

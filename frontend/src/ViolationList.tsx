@@ -46,7 +46,7 @@ function ExplanationContent({ state }: { state: ViolationItemState }) {
       if (state.result.reason === "ia_indisponible") {
         return <p>L'IA n'a pas donné d'explication.</p>;
       }
-      return <p>Explication indisponible pour le moment.</p>;
+      return state.result.reason satisfies never;
     case "failed":
       return <p>La demande d'explication a échoué.</p>;
     default:
