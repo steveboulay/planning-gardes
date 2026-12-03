@@ -170,4 +170,24 @@ describe("ViolationList", () => {
 
     expect(await screen.findByText("Explication indisponible pour le moment.")).toBeInTheDocument();
   });
+
+  it("shows that the explanation is in progress until the answer arrives", async () => {
+    let answer: (response: Response) => void = () => {};
+    vi.spyOn(globalThis, "fetch").mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve;
+      }),
+    );
+    render(<ViolationList {...WEEK} staff={STAFF} violations={[TUESDAY_REST]} />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Expliquer" }));
+
+    expect(screen.getByText("Explication en cours…")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Expliquer" })).not.toBeInTheDocument();
+
+    answer(Response.json({ explanation: "Repos trop court.", source: "ia" }));
+
+    expect(await screen.findByText("Repos trop court.", { exact: false })).toBeInTheDocument();
+    expect(screen.queryByText("Explication en cours…")).not.toBeInTheDocument();
+  });
 });
