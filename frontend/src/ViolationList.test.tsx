@@ -184,11 +184,36 @@ describe("ViolationList", () => {
     await userEvent.click(screen.getByRole("button", { name: "Expliquer" }));
 
     expect(screen.getByText("Explication en cours…")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Expliquer" })).not.toBeInTheDocument();
 
     answer(Response.json({ explanation: "Repos trop court.", source: "ia" }));
 
     expect(await screen.findByText("Repos trop court.", { exact: false })).toBeInTheDocument();
     expect(screen.queryByText("Explication en cours…")).not.toBeInTheDocument();
+  });
+
+  it("keeps the focused button, inactive, while the explanation loads and once shown", async () => {
+    let answer: (response: Response) => void = () => {};
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve;
+      }),
+    );
+    render(<ViolationList {...WEEK} staff={STAFF} violations={[TUESDAY_REST]} />);
+    const button = screen.getByRole("button", { name: "Expliquer" });
+
+    await userEvent.click(button);
+    await userEvent.click(button);
+
+    expect(button).toHaveFocus();
+    expect(button).toHaveAttribute("aria-disabled", "true");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    answer(Response.json({ explanation: "Repos trop court.", source: "ia" }));
+    await screen.findByText("Repos trop court.", { exact: false });
+    await userEvent.click(button);
+
+    expect(button).toHaveFocus();
+    expect(button).toHaveAttribute("aria-disabled", "true");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
