@@ -15,7 +15,9 @@ REQUEST = {
     "staff_id": "nurse-1",
     "day": "2026-11-03",
     "rule": "repos_quotidien",
+    "message": "Repos de 11:00 inférieur à 12:00.",
 }
+
 VALID_ANSWER = {
     "rule": "repos_quotidien",
     "explanation": "Il n'y a que 11 heures entre la fin du poste de lundi et celui de mardi.",
@@ -67,6 +69,16 @@ def test_stored_violation_is_explained_by_the_ai(api_client, ai):
 
 
 @pytest.mark.usefixtures("short_rest")
+def test_second_rest_violation_of_the_same_day_is_explained(api_client, ai, nurse):
+    store_shift(nurse, datetime(2026, 11, 3, 21, 0), hours=3)
+    ai.response = ai.reply_json(VALID_ANSWER)
+
+    explain(api_client, message="Repos de 02:00 inférieur à 12:00.")
+
+    assert "Repos de 02:00 inférieur à 12:00." in ai.sent["messages"][0]["content"]
+
+
+@pytest.mark.usefixtures("short_rest")
 def test_unknown_violation_is_not_sent_to_the_ai(api_client, ai):
     response = explain(api_client, rule="desiderata")
 
@@ -106,7 +118,7 @@ def test_explanation_request_requires_the_violation(api_client):
     )
 
     assert response.status_code == 400
-    assert set(response.json()) == {"staff_id", "day", "rule"}
+    assert set(response.json()) == {"staff_id", "day", "rule", "message"}
 
 
 @pytest.mark.usefixtures("short_rest")
