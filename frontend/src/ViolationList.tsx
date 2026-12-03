@@ -20,9 +20,9 @@ type ViolationItemProps = {
 /** Où en est l'explication d'une ligne ; le résultat n'existe qu'une fois la réponse reçue. */
 type ViolationItemState =
   | { status: "idle" }
+  | { status: "loading" }
   | { status: "done"; result: Explanation }
-  | { status: "failed" }
-  | { status: "loading" };
+  | { status: "failed" };
 
 /** Une ligne de la liste : l'infraction, puis son explication à la demande. */
 function ViolationItem({ start, end, staffName, violation }: ViolationItemProps) {
@@ -41,7 +41,7 @@ function ViolationItem({ start, end, staffName, violation }: ViolationItemProps)
   return (
     <li>
       <strong>{staffName}</strong>, {formatDayHeader(violation.day)} : {violation.message}{" "}
-      {state.status == "loading" && <p>Explication en cours…</p>}
+      {state.status === "loading" && <p>Explication en cours…</p>}
       {state.status === "idle" && (
         <button type="button" onClick={handleExplain}>
           Expliquer
