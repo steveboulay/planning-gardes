@@ -83,7 +83,9 @@ function ViolationItem({ start, end, staffName, violation }: ViolationItemProps)
       <button type="button" onClick={handleExplain} aria-disabled={!canRequest}>
         {retryable ? "Réessayer" : "Expliquer"}
       </button>
-      <ExplanationContent state={state} />
+      <div role="status">
+        <ExplanationContent state={state} />
+      </div>
     </li>
   );
 }
