@@ -153,23 +153,30 @@ describe("ViolationList", () => {
   it.each([
     {
       failure: "a network error",
-      mockFetch: () =>
-        vi.spyOn(globalThis, "fetch").mockRejectedValue(new TypeError("Failed to fetch")),
+      firstResponse: () => Promise.reject(new TypeError("Failed to fetch")),
     },
     {
       failure: "an error status",
-      mockFetch: () =>
-        vi
-          .spyOn(globalThis, "fetch")
-          .mockResolvedValue(Response.json({ detail: "Introuvable." }, { status: 404 })),
+      firstResponse: () =>
+        Promise.resolve(Response.json({ detail: "Introuvable." }, { status: 404 })),
     },
-  ])("says when the explanation request fails with $failure", async ({ mockFetch }) => {
-    mockFetch();
+  ])("lets the user retry when the request fails with $failure", async ({ firstResponse }) => {
+    const fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementationOnce(firstResponse)
+      .mockResolvedValueOnce(Response.json({ explanation: "Repos trop court.", source: "ia" }));
     render(<ViolationList {...WEEK} staff={STAFF} violations={[TUESDAY_REST]} />);
 
     await userEvent.click(screen.getByRole("button", { name: "Expliquer" }));
 
-    expect(await screen.findByText("Explication indisponible pour le moment.")).toBeInTheDocument();
+    expect(await screen.findByText("La demande d'explication a échoué.")).toBeInTheDocument();
+    const retry = screen.getByRole("button", { name: "Réessayer" });
+    expect(retry).not.toHaveAttribute("aria-disabled", "true");
+
+    await userEvent.click(retry);
+
+    expect(await screen.findByText("Repos trop court.", { exact: false })).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it("shows that the explanation is in progress until the answer arrives", async () => {
