@@ -103,3 +103,4 @@ class ExplainViolationSerializer(PeriodSerializer):
     staff_id = serializers.CharField()
     day = serializers.DateField()
     rule = serializers.CharField()
+    message = serializers.CharField()

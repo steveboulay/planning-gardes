@@ -99,8 +99,8 @@ class ExplainViolationView(APIView):
             (
                 violation
                 for violation in check_schedule(shifts=shifts, requests=day_off_requests)
-                if (violation.staff_id, violation.day, violation.rule)
-                == (data["staff_id"], data["day"], data["rule"])
+                if (violation.staff_id, violation.day, violation.rule, violation.message)
+                == (data["staff_id"], data["day"], data["rule"], data["message"])
             ),
             None,
         )
