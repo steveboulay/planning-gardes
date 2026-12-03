@@ -148,4 +148,26 @@ describe("ViolationList", () => {
     expect(await screen.findByText("Explication indisponible pour le moment.")).toBeInTheDocument();
     expect(screen.queryByText("Explication générée par IA, à vérifier.")).not.toBeInTheDocument();
   });
+
+  it.each([
+    {
+      failure: "a network error",
+      mockFetch: () =>
+        vi.spyOn(globalThis, "fetch").mockRejectedValue(new TypeError("Failed to fetch")),
+    },
+    {
+      failure: "an error status",
+      mockFetch: () =>
+        vi
+          .spyOn(globalThis, "fetch")
+          .mockResolvedValue(Response.json({ detail: "Introuvable." }, { status: 404 })),
+    },
+  ])("says when the explanation request fails with $failure", async ({ mockFetch }) => {
+    mockFetch();
+    render(<ViolationList {...WEEK} staff={STAFF} violations={[TUESDAY_REST]} />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Expliquer" }));
+
+    expect(await screen.findByText("Explication indisponible pour le moment.")).toBeInTheDocument();
+  });
 });
