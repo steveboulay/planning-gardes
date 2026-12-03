@@ -1,13 +1,54 @@
-import type { StaffMember, Violation } from "./api";
-import { formatDayHeader } from "./week";
+import { useState } from "react";
+
+import { type Explanation, type StaffMember, type Violation, explainViolation } from "./api";
+import { type IsoDate, formatDayHeader } from "./week";
 
 type ViolationListProps = {
   staff: StaffMember[];
   violations: Violation[];
+  start: IsoDate;
+  end: IsoDate;
 };
 
+type ViolationItemProps = {
+  start: IsoDate;
+  end: IsoDate;
+  staffName: string;
+  violation: Violation;
+};
+
+/** Où en est l'explication d'une ligne ; le résultat n'existe qu'une fois la réponse reçue. */
+type ViolationItemState = { status: "idle" } | { status: "done"; result: Explanation };
+
+/** Une ligne de la liste : l'infraction, puis son explication à la demande. */
+function ViolationItem({ start, end, staffName, violation }: ViolationItemProps) {
+  const [state, setState] = useState<ViolationItemState>({ status: "idle" });
+
+  async function handleExplain() {
+    const result = await explainViolation(start, end, violation);
+    setState({ status: "done", result });
+  }
+
+  return (
+    <li>
+      <strong>{staffName}</strong>, {formatDayHeader(violation.day)} : {violation.message}{" "}
+      {state.status === "idle" && (
+        <button type="button" onClick={handleExplain}>
+          Expliquer
+        </button>
+      )}
+      {state.status === "done" && (
+        <p>
+          {state.result.explanation}{" "}
+          <span className="ai-label">Explication générée par IA, à vérifier.</span>
+        </p>
+      )}
+    </li>
+  );
+}
+
 /** Infractions de la semaine, dans l'ordre renvoyé par l'API, avec le soignant et le jour. */
-export function ViolationList({ staff, violations }: ViolationListProps) {
+export function ViolationList({ staff, violations, start, end }: ViolationListProps) {
   const names = new Map(staff.map((member) => [member.code, member.full_name]));
 
   return (
@@ -19,10 +60,13 @@ export function ViolationList({ staff, violations }: ViolationListProps) {
         <ul>
           {/* Clé par position : deux messages peuvent être identiques */}
           {violations.map((violation, index) => (
-            <li key={index}>
-              <strong>{names.get(violation.staff_id) ?? violation.staff_id}</strong>,{" "}
-              {formatDayHeader(violation.day)} : {violation.message}
-            </li>
+            <ViolationItem
+              key={index}
+              start={start}
+              end={end}
+              staffName={names.get(violation.staff_id) ?? violation.staff_id}
+              violation={violation}
+            />
           ))}
         </ul>
       )}

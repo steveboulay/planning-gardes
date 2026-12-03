@@ -31,12 +31,31 @@ export type WeekSchedule = {
   violations: Violation[];
 };
 
-async function getJson<T>(url: string): Promise<T> {
-  const response = await fetch(url);
+/** Explication d'une infraction : par l'IA, ou le message du moteur quand l'IA n'a rien donné. */
+export type Explanation = {
+  explanation: string;
+  source: "ia" | "moteur";
+};
+
+/** Corps JSON d'une réponse ; fetch ne lève rien sur un 404 ou un 500, d'où le contrôle. */
+async function jsonOf<T>(url: string, response: Response): Promise<T> {
   if (!response.ok) {
     throw new Error(`${url} : ${response.status}`);
   }
   return (await response.json()) as T;
+}
+
+async function getJson<T>(url: string): Promise<T> {
+  return jsonOf<T>(url, await fetch(url));
+}
+
+async function postJson<T>(url: string, body: unknown): Promise<T> {
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  return jsonOf<T>(url, response);
 }
 
 /** Soignants, postes et infractions de la semaine qui commence ce lundi. */
@@ -49,4 +68,19 @@ export async function fetchWeekSchedule(monday: IsoDate): Promise<WeekSchedule> 
     getJson<{ violations: Violation[] }>(`/api/schedule/violations/?${period}`),
   ]);
   return { staff, shifts, violations: report.violations };
+}
+
+/** Explication d'une infraction, retrouvée par le serveur dans le planning enregistré. */
+export function explainViolation(
+  start: IsoDate,
+  end: IsoDate,
+  violation: Violation,
+): Promise<Explanation> {
+  return postJson<Explanation>("/api/schedule/violations/explain/", {
+    start,
+    end,
+    staff_id: violation.staff_id,
+    day: violation.day,
+    rule: violation.rule,
+  });
 }
