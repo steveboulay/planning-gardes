@@ -18,15 +18,20 @@ type ViolationItemProps = {
 };
 
 /** Où en est l'explication d'une ligne ; le résultat n'existe qu'une fois la réponse reçue. */
-type ViolationItemState = { status: "idle" } | { status: "done"; result: Explanation };
+type ViolationItemState =
+  { status: "idle" } | { status: "done"; result: Explanation } | { status: "failed" };
 
 /** Une ligne de la liste : l'infraction, puis son explication à la demande. */
 function ViolationItem({ start, end, staffName, violation }: ViolationItemProps) {
   const [state, setState] = useState<ViolationItemState>({ status: "idle" });
 
   async function handleExplain() {
-    const result = await explainViolation(start, end, violation);
-    setState({ status: "done", result });
+    try {
+      const result = await explainViolation(start, end, violation);
+      setState({ status: "done", result });
+    } catch {
+      setState({ status: "failed" });
+    }
   }
 
   return (
@@ -37,15 +42,14 @@ function ViolationItem({ start, end, staffName, violation }: ViolationItemProps)
           Expliquer
         </button>
       )}
-      {state.status === "done" &&
-        (state.result.source === "ia" ? (
-          <p>
-            {state.result.explanation}{" "}
-            <span className="ai-label">Explication générée par IA, à vérifier.</span>
-          </p>
-        ) : (
-          <p>Explication indisponible pour le moment.</p>
-        ))}
+      {state.status === "done" && state.result.source === "ia" && (
+        <p>
+          {state.result.explanation}{" "}
+          <span className="ai-label">Explication générée par IA, à vérifier.</span>
+        </p>
+      )}
+      {((state.status === "done" && state.result.source === "moteur") ||
+        state.status === "failed") && <p>Explication indisponible pour le moment.</p>}
     </li>
   );
 }
