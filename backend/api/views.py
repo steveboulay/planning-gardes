@@ -107,7 +107,9 @@ class ExplainViolationView(APIView):
         if violation is None:
             raise NotFound("Aucune infraction ne correspond à cette demande.")
         if not settings.EXPLANATIONS_API_KEY:
-            return Response({"explanation": violation.message, "source": "moteur"})
+            return Response(
+                {"explanation": violation.message, "source": "moteur", "reason": "non_configuree"}
+            )
         try:
             with anthropic_client() as client:
                 explanation = explain_violation(
@@ -121,5 +123,7 @@ class ExplainViolationView(APIView):
                 )
         except ExplanationError as error:
             logger.warning("Explication de l'IA écartée : %s", error)
-            return Response({"explanation": violation.message, "source": "moteur"})
+            return Response(
+                {"explanation": violation.message, "source": "moteur", "reason": "ia_indisponible"}
+            )
         return Response({"explanation": explanation, "source": "ia"})
