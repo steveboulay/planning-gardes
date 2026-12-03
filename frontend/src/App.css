@@ -78,7 +78,8 @@ nav h2 {
   color: #57606a;
 }
 
+/* aria-disabled et non disabled : le bouton garde le focus clavier */
 button[aria-disabled="true"] {
-  opacity: 0.5; /* ou 0.6 */
+  opacity: 0.5;
   cursor: not-allowed;
 }
