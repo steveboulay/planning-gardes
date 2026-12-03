@@ -337,3 +337,101 @@ Ce projet est développé avec l'aide de Claude (Anthropic). J'écris le code et
 - `ViolationList › names the staff member and the day of each violation` : rouge sur le texte. A fait naître la prop `staff`, la `Map` des noms et le jour mis en forme par `formatDayHeader`. Dans le même commit, les trois tests existants reçoivent la liste des soignants : le premier attend les lignes complètes, et le troisième compte les `listitem`, puisque `getAllByText` ne trouve plus le message. `App` transmet `schedule.staff`.
 - `ViolationList › falls back to the code of an unknown staff member` : rouge, la ligne commençait par « , mar. 03/11 ». A fait naître le repli `?? violation.staff_id`.
 - Données de test de `WeekGrid` au nouveau format : aucune assertion modifiée.
+
+## 2026-11-30 · Étape 4 ter : explication des infractions par l'IA
+
+Dans cette étape, l'IA a deux rôles : outil de développement, comme aux étapes précédentes, et brique du produit, avec Claude Haiku 5.5 qui explique les infractions. Ce journal parle du premier ; la section « Explication par l'IA » du README décrit le second.
+
+- **Demandé à l'IA :** un bouton « Expliquer » à côté de chaque infraction, qui la fasse expliquer en français par un modèle d'Anthropic ; le cahier des charges de l'étape, puis un accompagnement test par test, avec une revue de chaque push. Pour le front, à partir du 3 décembre, j'ai demandé les tests complets et le code seulement sous forme de pistes : j'écris le code, l'IA le vérifie sur sa propre implémentation.
+- **Proposé :**
+  - le principe : le moteur décide, le modèle explique. Le serveur recalcule les infractions de la période et ne fait expliquer que celle qu'il retrouve ; le message du moteur reste affiché dans tous les cas, et la page garde ce message au moindre problème ;
+  - un module `explanations`, sans Django, qui construit le prompt, appelle l'API et contrôle la réponse : sortie JSON imposée par un schéma, réflexion du modèle coupée, plafond de 400 jetons, sept contrôles de la réponse, et une seule exception, `ExplanationError`, qui sort du module ;
+  - ce qui part chez Anthropic : l'infraction, les seuils, les postes et les demandes de repos du soignant concerné, sans son code ni son nom ;
+  - une variable propre au projet, `PLANNING_ANTHROPIC_API_KEY`, lue dans `backend/.env` par `uv run --env-file` : `ANTHROPIC_API_KEY` dans le terminal ferait passer la consommation de Claude Code sur le compte API ;
+  - des tests sur une fausse API branchée sur le transport HTTP du vrai client du SDK (`httpx2.MockTransport`), l'équivalent du `MockHttpClient` de Symfony, et une fixture automatique qui vide la clé pour tous les tests ;
+  - côté front, une union discriminée pour l'état de chaque ligne (`idle`, `loading`, `done`, `failed`), une fonction `postJson` à côté de `getJson`, et le contrôle de `response.ok` mis en commun dans `jsonOf` ;
+  - un script personnel, `demarrer-docker`, hors du dépôt, quand PostgreSQL n'était pas démarré sur mon second poste : il signale un Docker Desktop arrêté sous Windows, puis lance `docker compose up -d --wait`.
+- **Gardé / corrigé :**
+  - Le paquet `explanations` est créé vide dans le commit de socle : ruff ne classe un import parmi ceux du projet que si le module existe, et le premier commit de test aurait échoué sur l'ordre des imports (I001) avant même pytest. J'avais d'abord oublié de pousser les deux fichiers vides ; je l'ai vu en relisant mes push.
+  - J'ai demandé pourquoi `len(texts) != 1` n'avait pas de test. Aucun test ne le couvrait : `test_response_with_two_texts_is_rejected` est arrivé après le code, vérifié en remplaçant la condition par `if not texts:`. Depuis, la règle « chaque condition du code a un test qui échoue sans elle » est écrite dans `CLAUDE.md`, et deux tests paramétrés ont rejoint l'étape.
+  - J'ai demandé pourquoi les tests de l'endpoint recevaient un paramètre `short_rest` jamais utilisé : la fixture sert pour ce qu'elle met en base, pas pour sa valeur. Elle passe par `@pytest.mark.usefixtures("short_rest")`.
+  - J'ai ajouté un `CLAUDE.md` et un `.claude/settings.json` pour encadrer Claude Code dans ce dépôt : il ne commite ni ne pousse, ne lit pas `.env`, et demande confirmation avant un commit, un push ou une fusion. J'ai ensuite étendu la règle à tous les dossiers (`**/.env`, puisque `Read(.env)` ne visait que la racine du dépôt) et à l'écriture. J'ai aussi remarqué qu'une règle `Read` en refus ne bloque pas toutes les commandes shell : d'après la documentation de Claude Code, elle couvre `cat`, `head` ou `sed`, mais pas un script qui ouvre le fichier lui-même. Le bac à sable de Claude Code, qui bloquerait aussi ces scripts, est reporté.
+  - Dans `jsonOf`, j'avais écrit `as Promise<T>` : ça compilait, parce que `response.json()` renvoie `any`, mais la conversion ne vérifiait rien. Corrigé en `as T`.
+  - oxlint et `tsc` ont signalé un composant `ViolationItem` déclaré mais jamais utilisé, avant le push.
+  - Une comparaison `==` au lieu de `===` est passée oxlint : la règle `eqeqeq` n'est pas active par défaut. Je l'ai corrigée, puis activée dans `.oxlintrc.json`.
+  - J'ai demandé comment empêcher les tests d'utiliser ma clé. L'IA a montré qu'ils ne l'utilisaient pas : 108 tests lancés avec une fausse clé dans l'environnement et un garde qui refuse toute connexion hors de la machine, aucune tentative. Mais en simulant un test qui oublie la fausse API, elle a trouvé 10 tentatives de connexion vers Anthropic, et 4 tests sur 8 toujours verts, la vue rattrapant l'erreur réseau. La clé était celle des tests, donc sans coût. Une seconde fixture automatique, `no_real_anthropic_client`, fait maintenant échouer un tel test avec un message clair.
+  - L'essai réel avec ma clé a fonctionné. Côté compte : des crédits prépayés sans recharge automatique, un workspace dédié avec une clé à durée courte, et deux anciennes clés de Claude Code révoquées après avoir vérifié avec `/status` que Claude Code passe par mon abonnement. L'IA a lu les pages de la Console dans le navigateur intégré, sans rien modifier.
+  - Deux défauts relevés à la relecture de la branche, avant la fusion :
+    - un vrai bug : deux infractions de repos le même jour pour le même soignant, après deux postes qui commencent ce jour-là. Le serveur prenait la première, et la seconde ligne recevait la mauvaise explication. La demande transmet maintenant aussi le message de l'infraction ;
+    - l'interface : « Explication indisponible pour le moment » trompait quand le serveur n'a pas de clé, et rien ne permettait de réessayer après un échec. Le serveur dit maintenant pourquoi l'IA n'a rien donné (`reason`), et la page distingue trois cas, dont deux avec « Réessayer ».
+  - L'IA proposait de noter dans les limites la perte du focus clavier quand le bouton disparaît. J'ai demandé pourquoi ne pas désactiver le bouton au lieu de le retirer. Retenu, avec une précision : `disabled` fait aussi perdre le focus, jsdom compris ; `aria-disabled` le garde. Le bouton n'est plus jamais retiré, et devient « Réessayer » quand une nouvelle demande a un sens.
+  - J'ai ajouté `default: return state satisfies never;` au `switch` du contenu de la ligne. L'IA a vérifié que l'oubli d'un cas fait alors échouer `tsc`, alors que sans cette ligne la compilation passe et la ligne n'affiche rien.
+  - J'avais gardé l'ancien test « says when no AI explanation is available » en ajoutant celui de l'IA non configurée, avec dans le code un texte de repli pour une réponse sans `reason` que le serveur n'envoie plus. Vu en revue : test et repli retirés.
+  - Trois fichiers copiés depuis Windows étaient marqués exécutables dans Git : `chmod -x`, et `install -m 644` pour les prochaines copies.
+  - Un commit poussé avec le message du commit précédent, puis une coquille dans le message corrigé. Corrigés deux fois par `git rebase -i` (la seconde fois sans éditeur, avec `GIT_SEQUENCE_EDITOR`), puis poussés commit par commit pour garder un pipeline par commit.
+- **Vérifié par :** ruff, `manage.py check`, `makemigrations --check`, pytest et `npm run check` en local et dans la CI ; un pipeline rouge pour chaque commit de test qui précède son code ; la réintroduction de l'erreur visée par chaque test vert dès son premier lancement ; chaque cycle vérifié par l'IA sur sa référence avant de me le donner, puis mon code rejoué sur cette référence, mutations comprises ; l'essai réel avec ma clé, sur les données de démonstration, dans la page et avec `curl` ; les réponses sans clé, 404 et 400 rejouées par l'IA sur ma branche ; l'absence d'appel réel dans les tests, contrôlée avec un garde qui refuse les connexions sortantes.
+- **Bilan :** un module `explanations` et un endpoint côté back, un bouton et quatre états d'affichage côté front. 38 nouveaux tests : 29 côté back (20 dans `test_explanations.py`, pour 17 fonctions, et 9 dans `test_api_explanations.py`) et 9 côté front (8 dans `ViolationList.test.tsx`, 1 dans `App.test.tsx`). 153 tests en tout, 109 côté back et 44 côté front.
+  - Ce qui a bien marché : la règle « une condition, un test qui échoue sans elle », née d'une de mes questions et appliquée ensuite à tout le back ; la référence de l'IA, sur laquelle chaque cycle a été vérifié avant de m'être donné ; les tests complets avec le code en pistes, qui m'ont fait écrire tout le code du front ; mes questions (le paramètre inutilisé, les tests et la clé, le focus) qui ont chacune changé le code.
+  - Ce qui a moins bien marché : deux fichiers vides oubliés dans le socle ; un test obsolète gardé, et du code mort pour le faire passer ; deux messages de commit à réécrire ; une comparaison `==` et un motif `.env` mal ancré que les outils ne voyaient pas encore.
+- **Appris :**
+  - Une sortie JSON imposée par un schéma garantit la forme, pas le contenu : une explication bien formée, sur la bonne règle, peut être fausse. La validation et le repli sur le message du moteur restent nécessaires.
+  - Sur Haiku 5.5, la réflexion du modèle consomme les jetons de sortie : avec un plafond de 400, elle pourrait les épuiser avant la réponse. `thinking={"type": "disabled"}` la coupe.
+  - Simuler l'API au niveau HTTP plutôt que remplacer `client.messages.create` teste aussi la requête construite par le SDK et sa conversion des erreurs en exceptions. `max_retries=0` évite les nouvelles tentatives du SDK, qui feraient traîner les tests d'erreur.
+  - `monkeypatch.setattr(views, "anthropic_client", ...)` remplace la fonction là où la vue la cherche, comme on remplace un service dans le conteneur de test de Symfony. Une fixture `autouse` s'applique à tous les tests, et pytest l'installe avant les autres fixtures.
+  - Une vue qui rattrape toutes les erreurs de l'API peut faire passer un test qui appelle réellement le réseau. Un test doit échouer bruyamment s'il sort de la machine.
+  - En TypeScript, `response.json()` renvoie `any` : `as Promise<T>` compile sans rien prouver.
+  - Une union discriminée sur `status` remplace plusieurs booléens. `satisfies never` dans le `default` d'un `switch` fait vérifier par le compilateur que tous les cas sont traités, comme un `match` PHP sans `default`, mais avant l'exécution.
+  - `aria-disabled` garde le focus clavier, `disabled` le retire. Le clic n'est pas bloqué par `aria-disabled` : le gestionnaire doit l'ignorer lui-même.
+  - Une zone `role="status"` n'est annoncée de façon fiable que si elle existe avant le changement de son contenu.
+  - `mockResolvedValueOnce` et `mockImplementationOnce` enchaînés donnent une réponse différente à chaque appel, comme `willReturnOnConsecutiveCalls` dans PHPUnit. Une promesse dont on garde la fonction `resolve` permet de vérifier l'état intermédiaire, puis de libérer la réponse.
+  - Une règle `Read` de Claude Code sans préfixe vise le dossier courant ; `**/` la fait valoir à toute profondeur. Une règle en refus ne bloque pas un script qui ouvre le fichier lui-même.
+  - `git rebase -i` corrige le message d'un commit déjà poussé sur ma branche. `GIT_SEQUENCE_EDITOR` remplace l'éditeur de la liste des commits, pour le faire sans éditeur. Pousser ensuite commit par commit garde un pipeline par commit.
+
+### Tests
+
+Côté back, `test_explanations.py`, sans base de données :
+
+- `test_explanation_is_read_from_the_json_response` : a fait naître `explain_violation`, la fausse API et ses fixtures.
+- `test_request_is_capped_by_max_tokens` : le modèle et le plafond demandés partent dans la requête.
+- `test_request_disables_thinking_and_asks_for_json` : réflexion coupée, sortie JSON avec `rule` et `explanation` obligatoires.
+- `test_prompt_contains_the_violation_and_the_schedule_of_its_staff_member` : l'infraction, les postes du soignant, le seuil et sa demande de repos ; vérifie aussi la consigne système. A fait naître `build_prompt`.
+- `test_prompt_leaves_out_other_staff_members` : rouge, a fait naître les deux filtres ; vérifié en les retirant tour à tour.
+- `test_truncated_response_is_rejected` : `stop_reason` à `max_tokens`, avec un JSON complet, pour que seul ce contrôle puisse la rejeter.
+- `test_refusal_is_rejected` : vert dès le premier lancement ; vérifié en ne refusant que `max_tokens`.
+- `test_response_without_text_is_rejected` et `test_response_with_two_texts_is_rejected` : un seul bloc de texte. Le second, ajouté après le code, est vérifié avec `if not texts:`.
+- `test_response_that_is_not_json_is_rejected`.
+- `test_response_without_explanation_is_rejected`, paramétré : `missing`, `not_text`, `not_an_object`.
+- `test_explanation_of_another_rule_is_rejected`, paramétré : `other_rule`, `missing_rule`. Le second détecte `payload["rule"]` à la place de `payload.get("rule")`.
+- `test_blank_explanation_is_rejected` : vérifié en retirant `strip()`.
+- `test_explanation_above_maximum_length_is_rejected`, puis `test_explanation_at_maximum_length_is_accepted` : 600 caractères entourés d'espaces. Détecte `>=`, la longueur comptée avant le nettoyage, et l'explication renvoyée sans nettoyage.
+- `test_api_error_is_raised_as_explanation_error` : réponse 529, `overloaded_error`.
+- `test_network_error_is_raised_as_explanation_error` : vert dès le premier lancement ; vérifié avec `except anthropic.APIStatusError`, qui laisse passer les erreurs réseau.
+
+Côté back, `test_api_explanations.py`, avec la base :
+
+- `test_stored_violation_is_explained_by_the_ai` : a fait naître le serializer, la vue, la route et `anthropic_client`.
+- `test_second_rest_violation_of_the_same_day_is_explained` : rouge, la consigne contenait le repos de 11 heures au lieu de celui de 2 heures. A fait ajouter le message à la recherche de l'infraction ; `REQUEST` reçoit le message dans le même commit.
+- `test_unknown_violation_is_not_sent_to_the_ai` : 404, et aucune requête vers la fausse API.
+- `test_engine_message_is_returned_when_the_ai_answer_is_rejected` : a fait naître le repli, puis `reason` à `ia_indisponible`.
+- `test_engine_message_is_returned_without_api_key` : a fait naître le contrôle de la clé, puis `reason` à `non_configuree`.
+- `test_explanation_request_requires_the_violation` : `staff_id`, `day`, `rule`, puis `message`, en erreur.
+- `test_configured_model_and_token_cap_are_sent` : le modèle et le plafond des réglages, de bout en bout.
+- `test_staff_member_is_not_identified_to_the_ai` : ni code ni nom dans le corps de la requête.
+- `test_rejected_answer_is_logged` : « autre règle » dans le journal.
+- Fixture `no_real_anthropic_client` : vérifiée en retirant la fausse API de la fixture `ai`. Cinq tests sur huit échouent avec « Client réel de l'API Anthropic : utiliser la fixture fake_anthropic. », et aucune connexion n'est tentée ; les trois autres ne vont jamais jusqu'au client.
+
+Côté front, `ViolationList.test.tsx` :
+
+- `ViolationList › lists the messages of the violations, in the given order` : adapté dans un commit à part, `toHaveLength(2)` puis `toHaveTextContent` ligne par ligne, le bouton s'ajoutant au texte de chaque ligne. Le tri ajouté par erreur reste détecté.
+- `ViolationList › explains a violation with the AI on request` : l'explication, la mention, l'adresse, la méthode, l'en-tête et le corps de la requête, `message` compris depuis la correction du bug.
+- `ViolationList › says when the AI explanation is not enabled on the server` : texte propre à `non_configuree`, bouton inactif.
+- `ViolationList › lets the user retry when the AI gave no explanation` : « L'IA n'a pas donné d'explication. », puis « Réessayer » et un second appel qui réussit.
+- `ViolationList › lets the user retry when the request fails with $failure`, paramétré : erreur réseau et statut 404. Né au cycle 3 pour l'échec de la requête, puis réécrit pour la nouvelle tentative ; vérifié en retirant le `catch`, puis en retirant `failed` des cas où l'on peut réessayer.
+- `ViolationList › shows that the explanation is in progress until the answer arrives` : une réponse retenue, puis libérée. Vérifié en affichant « Explication en cours… » sans condition, une mutation que la version prévue au départ, avec une réponse qui n'arrivait jamais, laissait passer.
+- `ViolationList › keeps the focused button, inactive, while the explanation loads and once shown` : rouge sur `toHaveFocus()`. Vérifié en retirant la garde du gestionnaire, en retirant `aria-disabled`, puis en le remplaçant par `disabled`.
+- `ViolationList › announces the progress and the result in a status region shown from the start` : la zone existe, vide, avant le clic.
+- Les autres tests de `ViolationList` reçoivent la semaine affichée, `{...WEEK}`, depuis le premier cycle.
+
+Côté front, `App.test.tsx` :
+
+- `App › asks the explanation of a violation for the displayed week` : vert dès le premier lancement ; vérifié en envoyant `days[0]` à la place de `days[6]` comme fin de période.
