@@ -216,4 +216,26 @@ describe("ViolationList", () => {
     expect(button).toHaveAttribute("aria-disabled", "true");
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
+
+  it("says when the AI explanation is not enabled on the server", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      Response.json({
+        explanation: "Repos de 11:00 inférieur à 12:00.",
+        source: "moteur",
+        reason: "non_configuree",
+      }),
+    );
+    render(<ViolationList {...WEEK} staff={STAFF} violations={[TUESDAY_REST]} />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Expliquer" }));
+
+    expect(
+      await screen.findByText("L'explication par l'IA n'est pas activée sur ce serveur."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Explication générée par IA, à vérifier.")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Expliquer" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+  });
 });
