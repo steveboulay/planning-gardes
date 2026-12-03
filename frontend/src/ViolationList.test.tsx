@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import type { StaffMember, Violation } from "./api";
@@ -8,6 +9,17 @@ const STAFF: StaffMember[] = [
   { code: "nurse-1", full_name: "Alice Martin" },
   { code: "nurse-3", full_name: "Chloé Durand" },
 ];
+
+/** La semaine affichée, que la liste transmet à chaque demande d'explication. */
+const WEEK = { start: "2026-11-02", end: "2026-11-08" };
+
+const TUESDAY_REST: Violation = {
+  rule: "repos_quotidien",
+  category: "légale",
+  staff_id: "nurse-1",
+  day: "2026-11-03",
+  message: "Repos de 11:00 inférieur à 12:00.",
+};
 
 describe("ViolationList", () => {
   it("lists the messages of the violations, in the given order", () => {
@@ -28,7 +40,7 @@ describe("ViolationList", () => {
       },
     ];
 
-    render(<ViolationList staff={STAFF} violations={violations} />);
+    render(<ViolationList {...WEEK} staff={STAFF} violations={violations} />);
 
     const items = screen.getAllByRole("listitem");
     expect(items).toHaveLength(2);
@@ -41,7 +53,7 @@ describe("ViolationList", () => {
   });
 
   it("says when the week has no violation", () => {
-    render(<ViolationList staff={STAFF} violations={[]} />);
+    render(<ViolationList {...WEEK} staff={STAFF} violations={[]} />);
 
     expect(screen.getByText("Aucune infraction cette semaine.")).toBeInTheDocument();
     expect(screen.queryByRole("list")).not.toBeInTheDocument();
@@ -58,7 +70,7 @@ describe("ViolationList", () => {
     };
     const thursday = { ...tuesday, day: "2026-11-05" };
 
-    render(<ViolationList staff={STAFF} violations={[tuesday, thursday]} />);
+    render(<ViolationList {...WEEK} staff={STAFF} violations={[tuesday, thursday]} />);
 
     expect(screen.getAllByRole("listitem")).toHaveLength(2);
     expect(consoleError).not.toHaveBeenCalled();
@@ -75,7 +87,7 @@ describe("ViolationList", () => {
       },
     ];
 
-    render(<ViolationList staff={STAFF} violations={violations} />);
+    render(<ViolationList {...WEEK} staff={STAFF} violations={violations} />);
 
     expect(screen.getByRole("listitem")).toHaveTextContent(
       "Alice Martin, mar. 03/11 : Repos de 11:00 inférieur à 12:00.",
@@ -93,10 +105,35 @@ describe("ViolationList", () => {
       },
     ];
 
-    render(<ViolationList staff={STAFF} violations={violations} />);
+    render(<ViolationList {...WEEK} staff={STAFF} violations={violations} />);
 
     expect(screen.getByRole("listitem")).toHaveTextContent(
       "nurse-9, mar. 03/11 : Repos de 11:00 inférieur à 12:00.",
     );
+  });
+
+  it("explains a violation with the AI on request", async () => {
+    const explanation = "Seulement 11 heures entre les deux postes.";
+    const fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(Response.json({ explanation, source: "ia" }));
+    render(<ViolationList {...WEEK} staff={STAFF} violations={[TUESDAY_REST]} />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Expliquer" }));
+
+    expect(await screen.findByText(explanation, { exact: false })).toBeInTheDocument();
+    expect(screen.getByText("Explication générée par IA, à vérifier.")).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("/api/schedule/violations/explain/");
+    expect(init?.method).toBe("POST");
+    expect(new Headers(init?.headers).get("Content-Type")).toBe("application/json");
+    expect(JSON.parse(String(init?.body))).toEqual({
+      start: "2026-11-02",
+      end: "2026-11-08",
+      staff_id: "nurse-1",
+      day: "2026-11-03",
+      rule: "repos_quotidien",
+    });
   });
 });
