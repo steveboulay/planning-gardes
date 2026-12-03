@@ -238,4 +238,29 @@ describe("ViolationList", () => {
       "true",
     );
   });
+
+  it("lets the user retry when the AI gave no explanation", async () => {
+    const fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        Response.json({
+          explanation: "Repos de 11:00 inférieur à 12:00.",
+          source: "moteur",
+          reason: "ia_indisponible",
+        }),
+      )
+      .mockResolvedValueOnce(Response.json({ explanation: "Repos trop court.", source: "ia" }));
+    render(<ViolationList {...WEEK} staff={STAFF} violations={[TUESDAY_REST]} />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Expliquer" }));
+
+    expect(await screen.findByText("L'IA n'a pas donné d'explication.")).toBeInTheDocument();
+    const retry = screen.getByRole("button", { name: "Réessayer" });
+    expect(retry).not.toHaveAttribute("aria-disabled", "true");
+
+    await userEvent.click(retry);
+
+    expect(await screen.findByText("Repos trop court.", { exact: false })).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
 });
