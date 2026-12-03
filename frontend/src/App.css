@@ -71,3 +71,9 @@ nav h2 {
   right: 0;
   left: auto;
 }
+
+.ai-label {
+  font-style: italic;
+  font-size: 0.875rem;
+  color: #57606a;
+}
