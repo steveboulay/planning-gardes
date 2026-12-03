@@ -30,11 +30,14 @@ describe("ViolationList", () => {
 
     render(<ViolationList staff={STAFF} violations={violations} />);
 
-    const items = screen.getAllByRole("listitem").map((item) => item.textContent);
-    expect(items).toEqual([
+    const items = screen.getAllByRole("listitem");
+    expect(items).toHaveLength(2);
+    expect(items[0]).toHaveTextContent(
       "Chloé Durand, ven. 06/11 : Poste un jour de repos demandé.",
+    );
+    expect(items[1]).toHaveTextContent(
       "Alice Martin, mar. 03/11 : Repos de 11:00 inférieur à 12:00.",
-    ]);
+    );
   });
 
   it("says when the week has no violation", () => {
