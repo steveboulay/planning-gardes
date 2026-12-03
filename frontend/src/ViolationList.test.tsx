@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
@@ -269,5 +269,28 @@ describe("ViolationList", () => {
 
     expect(await screen.findByText("Repos trop court.", { exact: false })).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("announces the progress and the result in a status region shown from the start", async () => {
+    let answer: (response: Response) => void = () => {};
+    vi.spyOn(globalThis, "fetch").mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve;
+      }),
+    );
+    render(<ViolationList {...WEEK} staff={STAFF} violations={[TUESDAY_REST]} />);
+    const status = screen.getByRole("status");
+
+    expect(status).toBeEmptyDOMElement();
+
+    await userEvent.click(screen.getByRole("button", { name: "Expliquer" }));
+
+    expect(status).toHaveTextContent("Explication en cours…");
+
+    answer(Response.json({ explanation: "Repos trop court.", source: "ia" }));
+
+    expect(
+      await within(status).findByText("Repos trop court.", { exact: false }),
+    ).toBeInTheDocument();
   });
 });
