@@ -438,3 +438,25 @@ Côté front, `ViolationList.test.tsx` :
 Côté front, `App.test.tsx` :
 
 - `App › asks the explanation of a violation for the displayed week` : vert dès le premier lancement ; vérifié en envoyant `days[0]` à la place de `days[6]` comme fin de période.
+
+## 2026-12-04 · Versions 0.1.0 et 0.1.1 : fin du développement
+
+- **Demandé à l'IA :** si le projet pouvait s'arrêter après l'étape 4 ter, puis une fermeture propre : dépendances à jour, `CLAUDE.md` et README de fin de projet, tag et release.
+- **Proposé :**
+  - arrêter le développement ici : le projet montre déjà le moteur, l'API, PostgreSQL, le front, l'appel à une API de LLM et les tests. Les scénarios Playwright, prévus en étape 5, deviennent une piste du README ;
+  - Django 6.1.4 avant toute version : il corrige sept failles annoncées le 2 décembre 2026, dont une injection SQL de gravité haute dans les recherches `range` et `in` de l'ORM. Le code utilise `range`, sans passer par les alias ni les transformations concernés d'après l'annonce, mais on ne publie pas une version sur un Django connu pour une injection SQL. Le minimum passe à 6.1.4 dans `pyproject.toml` ;
+  - les autres mises à jour : SDK anthropic 2.16, httpx2 2.17, ruff 0.17.6, et les dépendances du front. `npm audit` ne signale plus la faille de picomatch, et son piège sort de `CLAUDE.md` ;
+  - le front en version 0.1.0, comme le back ; dans le README, le numéro de version, et « Suite » qui devient « Pistes » ;
+  - toute la séquence rejouée par l'IA sur une copie de `main`, avec ma version d'uv (0.13.7), avant de me donner les commandes.
+- **Gardé / corrigé :**
+  - J'ai créé le tag `v0.1.0` et la release avant la fusion de la merge request !8. Le tag pointe donc sur la fusion de l'étape 4 ter, avec Django 6.1.3, et la MR !8 était encore ouverte. L'IA avait mis les commandes du tag dans le même message que celles de la merge request, sous le titre « Après la fusion », alors que la fusion attendait sa relecture et que sa commande n'y figurait pas : tout se prêtait à être enchaîné.
+  - Le tag était déjà sur GitLab et, par le miroir, sur GitHub. La documentation de `git tag` (« On Re-tagging ») réserve le remplacement d'un tag au cas où il n'a encore été poussé nulle part, et je ne pousse jamais directement sur GitHub. J'ai donc gardé `v0.1.0` tel quel et publié une version corrective, `v0.1.1`, sur la fusion de la MR !8, avec une ligne dans la note de la 0.1.0 qui renvoie vers elle.
+  - Le miroir a copié le tag, alors qu'il ne copie que les branches protégées. La documentation de GitLab ne dit rien des tags pour cette option ; un ticket GitLab signale ce comportement, et le tag est bien arrivé sur GitHub.
+- **Vérifié par :** les pipelines de la MR !8 ; ruff, `manage.py check`, `makemigrations --check` et les 109 tests pytest ; `npm audit`, oxlint, Prettier, les 44 tests Vitest et le build ; la position des tags lue sur GitLab et sur GitHub (`git ls-remote`) ; la note publiée comparée à celle préparée.
+- **Bilan du projet :** cinq étapes et deux étapes intermédiaires en un peu plus de trois semaines, du 12 novembre au 4 décembre 2026, chacune dans sa merge request. 153 tests écrits avant le code : 109 avec pytest, 44 avec Vitest. Ce journal tient, étape par étape, ce que l'IA a proposé, ce que j'ai gardé ou corrigé, et ses erreurs.
+- **Appris :**
+  - Un tag se pose sur le commit relu et fusionné : `git log -1` sur `main` juste avant `git tag`, et pas d'enchaînement de commandes qui attendent une relecture.
+  - Un tag publié ne se déplace pas : Git ne met pas à jour les tags que les autres ont déjà récupérés. Une erreur de tag se corrige par une nouvelle version.
+  - Une version corrective de Django annonce souvent des failles : lire l'annonce de sécurité avant de publier une version.
+  - `glab release create` sur un tag qui a déjà sa release met à jour cette release, ses notes comprises.
+
