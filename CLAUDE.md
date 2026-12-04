@@ -16,7 +16,7 @@ C'est un projet d'apprentissage. Steve vient de PHP / Symfony et d'Angular ; il 
 - **Chaque condition du code a un test qui échoue sans elle.** Un test de rejet n'enfreint qu'une seule règle à la fois, sinon un autre contrôle le fait passer à tort.
 - **Désigner les tests par leur nom**, jamais par un numéro : `test_rest_below_minimum_has_daily_rest_violation` côté back, `describe › it` côté front (`App › loads the next week`).
 - **Expliquer par l'équivalent connu** quand il existe : Doctrine, API Platform, PHPUnit, Symfony Validator, `MockHttpClient`, `HttpClient` et `TestBed` d'Angular…
-- **Vérifier avant d'affirmer.** Les versions sont récentes (Django 6.1, DRF 3.18, TypeScript 7, Vite 8, Vitest 5, SDK anthropic 2.14) et les habitudes prises sur d'anciennes versions trompent. Lire la documentation ou lancer le code avant d'affirmer un comportement.
+- **Vérifier avant d'affirmer.** Les versions sont récentes (Django 6.1, DRF 3.18, TypeScript 7, Vite 8, Vitest 5, SDK anthropic 2.16) et les habitudes prises sur d'anciennes versions trompent. Lire la documentation ou lancer le code avant d'affirmer un comportement.
 - **Ne pas commiter ni pousser.** Steve le fait lui-même. Proposer un message de commit si on le demande.
 
 ## Organisation du dépôt
@@ -103,7 +103,6 @@ Module `explanations`, endpoint `POST /api/schedule/violations/explain/`.
 - **Dates.** Ne jamais lire un jour avec `new Date("2026-11-02")`, qui donne minuit UTC : construire avec `new Date(année, mois - 1, jour)`, ajouter des jours avec `setDate`, jamais en millisecondes. Les heures renvoyées par l'API, sans fuseau, se lisent comme des chaînes. Garder `TZ: "Europe/Paris"` dans la configuration de Vitest : sans lui, la CI, qui tourne en UTC, ne voit pas les erreurs au changement d'heure.
 - **`fetch`** ne lève rien sur un 404 ou un 500 : `response.ok` est vérifié dans `api.ts`.
 - **Lint : oxlint, pas ESLint.** typescript-eslint ne gère pas encore TypeScript 7. Ne pas ajouter ESLint.
-- **`npm audit`** signale une faille de picomatch sans correction publiée. Ne pas lancer `npm audit fix --force`, qui rétrograderait Vite et Vitest.
 - **Tests de composants.** Chercher les éléments par rôle et par texte (`getByRole`, `findBy…`), jamais par classe CSS. `getByText` ne lit que le texte propre d'un élément : pour une ligne qui contient d'autres éléments, utiliser `toHaveTextContent`. Préférer une vérification de présence à une vérification d'absence, qui passe aussi quand on cherche mal.
 - **Mise en page.** jsdom ne calcule aucun rendu : la mise en page se vérifie dans un navigateur.
 
@@ -145,8 +144,8 @@ Depuis l'étape 4 ter, l'IA a deux rôles à ne pas mélanger dans le journal : 
 
 ## Feuille de route
 
-0 socle · 1 moteur de règles · 2 API · 3 persistance PostgreSQL · 4 front · 4 bis messages sans le soignant · 4 ter explication par l'IA · 5 scénarios Playwright et CI complète · v0.1.0 · 6 facultatif (Redux Toolkit, mypy, règles supplémentaires).
+0 socle · 1 moteur de règles · 2 API · 3 persistance PostgreSQL · 4 front · 4 bis messages sans le soignant · 4 ter explication par l'IA · v0.1.0.
 
-Étapes 0 à 4 ter fusionnées (4 ter : merge request !7). Prochaine : 5, scénarios Playwright et CI complète.
+Étapes 0 à 4 ter fusionnées, version 0.1.0 publiée en décembre 2026 (tag `v0.1.0`). Le développement s'arrête à cette version. Les scénarios Playwright, la Popover API, la mesure de la justesse des explications, Redux Toolkit et mypy restent des pistes, listées dans « Pistes » du README : ne pas les commencer sans que Steve le demande.
 
 Les limites listées dans « Choix et limites » du README sont des choix documentés : ne pas les « corriger » sans en parler.
