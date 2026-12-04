@@ -2,7 +2,7 @@
 
 [![pipeline](https://gitlab.com/steveboulay/planning-gardes/badges/main/pipeline.svg)](https://gitlab.com/steveboulay/planning-gardes/-/pipelines)
 
-Version 0.1.0, décembre 2026 : voir les [releases](https://gitlab.com/steveboulay/planning-gardes/-/releases).
+Version 0.1.1, décembre 2026 : voir les [releases](https://gitlab.com/steveboulay/planning-gardes/-/releases).
 
 On lui donne le planning d'un service de soins, il renvoie les règles enfreintes : repos insuffisant, trop de nuits d'affilée, trop d'heures dans la semaine, jour de repos demandé non respecté. Il ne construit pas de planning, il contrôle celui qu'on lui soumet. Sur demande, il fait expliquer une infraction en français par un modèle d'Anthropic, sans jamais lui laisser décider s'il y a infraction.
 
@@ -343,7 +343,7 @@ L'IA a deux rôles dans ce projet.
 
 ## Pistes
 
-Le projet s'arrête à la version 0.1.0. Les pistes suivantes ne sont pas prévues ; elles disent ce qui viendrait ensuite :
+Le développement s'arrête à la version 0.1.1. Les pistes suivantes ne sont pas prévues ; elles disent ce qui viendrait ensuite :
 
 - des scénarios de bout en bout avec Playwright, dans un vrai navigateur, qui couvriraient aussi la mise en page ;
 - une fenêtre pour les messages d'une cellule avec la Popover API, testée par ces scénarios ;

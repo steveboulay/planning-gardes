@@ -144,8 +144,8 @@ Depuis l'étape 4 ter, l'IA a deux rôles à ne pas mélanger dans le journal : 
 
 ## Feuille de route
 
-0 socle · 1 moteur de règles · 2 API · 3 persistance PostgreSQL · 4 front · 4 bis messages sans le soignant · 4 ter explication par l'IA · v0.1.0.
+0 socle · 1 moteur de règles · 2 API · 3 persistance PostgreSQL · 4 front · 4 bis messages sans le soignant · 4 ter explication par l'IA · v0.1.0 · v0.1.1.
 
-Étapes 0 à 4 ter fusionnées, version 0.1.0 publiée en décembre 2026 (tag `v0.1.0`). Le développement s'arrête à cette version. Les scénarios Playwright, la Popover API, la mesure de la justesse des explications, Redux Toolkit et mypy restent des pistes, listées dans « Pistes » du README : ne pas les commencer sans que Steve le demande.
+Étapes 0 à 4 ter fusionnées. Version 0.1.0 publiée le 4 décembre 2026 (tag `v0.1.0`, sur la fusion de l'étape 4 ter, avec Django 6.1.3), puis version corrective 0.1.1 le même jour (tag `v0.1.1` : Django 6.1.4 et dépendances à jour). Un tag publié ne se déplace pas : une erreur de tag se corrige par une nouvelle version. Le développement s'arrête à la version 0.1.1. Les scénarios Playwright, la Popover API, la mesure de la justesse des explications, Redux Toolkit et mypy restent des pistes, listées dans « Pistes » du README : ne pas les commencer sans que Steve le demande.
 
 Les limites listées dans « Choix et limites » du README sont des choix documentés : ne pas les « corriger » sans en parler.
