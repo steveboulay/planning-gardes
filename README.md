@@ -2,6 +2,8 @@
 
 [![pipeline](https://gitlab.com/steveboulay/planning-gardes/badges/main/pipeline.svg)](https://gitlab.com/steveboulay/planning-gardes/-/pipelines)
 
+Version 0.1.1, décembre 2026 : voir les [releases](https://gitlab.com/steveboulay/planning-gardes/-/releases).
+
 On lui donne le planning d'un service de soins, il renvoie les règles enfreintes : repos insuffisant, trop de nuits d'affilée, trop d'heures dans la semaine, jour de repos demandé non respecté. Il ne construit pas de planning, il contrôle celui qu'on lui soumet. Sur demande, il fait expliquer une infraction en français par un modèle d'Anthropic, sans jamais lui laisser décider s'il y a infraction.
 
 Projet personnel, écrit pour apprendre Python, puis Django et React, en venant de PHP et Symfony. Le code suit la méthode « test d'abord », avec pytest pour le backend et Vitest pour le front (les écarts sont notés dans le journal), et la CI GitLab le vérifie à chaque push.
@@ -339,11 +341,13 @@ L'IA a deux rôles dans ce projet.
 - Pendant le développement, Claude (Anthropic) m'aide : découpage des étapes, explications, revue de code. Le journal [NOTES-IA.md](NOTES-IA.md) note, étape par étape, ce que l'IA a proposé, ce que j'ai gardé ou corrigé, et comment je l'ai vérifié.
 - Dans le produit, Claude Haiku 5.5 explique les infractions (voir « Explication par l'IA »).
 
-## Suite
+## Pistes
 
-1. Des scénarios de bout en bout avec Playwright, dans un vrai navigateur, qui couvriront aussi la mise en page.
-2. Une fenêtre pour les messages d'une cellule avec la Popover API, testée par ces scénarios.
-3. La justesse des explications de l'IA, mesurée sur un jeu d'infractions dont l'explication attendue est connue.
+Le développement s'arrête à la version 0.1.1. Les pistes suivantes ne sont pas prévues ; elles disent ce qui viendrait ensuite :
+
+- des scénarios de bout en bout avec Playwright, dans un vrai navigateur, qui couvriraient aussi la mise en page ;
+- une fenêtre pour les messages d'une cellule avec la Popover API, testée par ces scénarios ;
+- la justesse des explications de l'IA, mesurée sur un jeu d'infractions dont l'explication attendue est connue.
 
 ## Licence
 
