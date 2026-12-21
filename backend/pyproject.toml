@@ -14,6 +14,7 @@ dependencies = [
 dev = [
     "httpx2>=2.16.2",
     "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
     "pytest-django>=4.14.0",
     "ruff>=0.17.4",
 ]
@@ -29,3 +30,11 @@ extend-exclude = ["*/migrations/*"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
+
+[tool.coverage.run]
+branch = true
+source = ["."]
+omit = ["tests/*", "*/migrations/*"]
+
+[tool.coverage.report]
+skip_empty = true

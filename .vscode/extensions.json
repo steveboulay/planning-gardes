@@ -6,6 +6,7 @@
         "ms-azuretools.vscode-containers",
         "oxc.oxc-vscode",
         "esbenp.prettier-vscode",
-        "vitest.explorer"
+        "vitest.explorer",
+        "sonarsource.sonarlint-vscode"
     ]
 }

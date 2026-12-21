@@ -1,5 +1,14 @@
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+    - if: $CI_COMMIT_TAG
+
 stages:
   - test
+  - analysis
 
 backend:
   stage: test
@@ -26,10 +35,14 @@ backend:
     - uv run ruff format --check .
     - uv run python manage.py check
     - uv run python manage.py makemigrations --check --dry-run
-    - uv run pytest
+    - uv run pytest --cov --cov-report=term --cov-report=xml:coverage.xml
     - uv cache prune --ci
   services:
     - postgres:18
+  artifacts:
+    paths:
+      - backend/coverage.xml
+    expire_in: 1 week
 
 frontend:
   stage: test
@@ -46,5 +59,30 @@ frontend:
   script:
     - npm run lint
     - npm run format:check
-    - npm test
+    - npm test -- --coverage
     - npm run build
+  artifacts:
+    paths:
+      - frontend/coverage/lcov.info
+    expire_in: 1 week
+
+sonarcloud:
+  stage: analysis
+  image:
+    name: sonarsource/sonar-scanner-cli:12
+    entrypoint: [""]
+  variables:
+    SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
+    GIT_DEPTH: "0"
+  cache:
+    key: "${CI_JOB_NAME}"
+    paths:
+      - .sonar/cache
+  needs:
+    - backend
+    - frontend
+  script:
+    - sonar-scanner
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

@@ -460,3 +460,23 @@ Côté front, `App.test.tsx` :
   - Une version corrective de Django annonce souvent des failles : lire l'annonce de sécurité avant de publier une version.
   - `glab release create` sur un tag qui a déjà sa release met à jour cette release, ses notes comprises.
 
+## 2026-12-21 · Version 0.2.0 : couverture des tests et SonarQube Cloud
+
+- **Demandé à l'IA :** reprendre le projet pour une version 0.2.0 (SonarQube Cloud, mypy, scénarios Playwright, Popover API), en commençant par SonarQube Cloud, et les fichiers de CI et de configuration de cette étape.
+- **Proposé :**
+  - des pipelines de merge request, avec un bloc `workflow` qui évite les pipelines en double : l'offre gratuite de SonarQube Cloud n'analyse que la branche principale et les merge requests ;
+  - la couverture des tests : pytest-cov pour le back, branches comprises, et `@vitest/coverage-v8` pour le front, à la version exacte de Vitest. Les deux rapports passent des jobs de test au job d'analyse sous forme d'artefacts ;
+  - `projectRoot: ".."` dans la configuration de Vitest, pour que `lcov.info` donne des chemins relatifs à la racine du dépôt (`frontend/src/…`), là où tourne le scanner ;
+  - `sonar-project.properties` : les tests retirés des sources, les points d'entrée de Django et de Vite exclus de la couverture, et `sonar.qualitygate.wait=true` pour que le job échoue si le quality gate est rouge ;
+  - la merge request créée au premier push par les options `-o` de `git push` : brouillon, assignée, branche supprimée à la fusion ;
+  - toute la configuration rejouée par l'IA sur une copie de `main` avant de me donner les fichiers : 109 tests et 95 % de couverture pour le back, 44 tests et 97,8 % pour le front.
+- **Gardé / corrigé :**
+  - L'IA n'avait pas pu vérifier que le tag `12` de l'image du scanner existait, Docker Hub n'étant pas joignable depuis son espace de travail. Le runner a tiré l'image sans erreur.
+  - Le premier job `sonarcloud` a échoué : « You are running CI analysis while Automatic Analysis is enabled ». L'analyse automatique était restée active sur le projet. Comme la documentation ne la propose que pour GitHub et Azure DevOps, l'IA a supposé un import depuis le miroir GitHub ; j'ai vérifié que le projet n'est relié qu'à GitLab. J'ai coupé l'analyse automatique dans Administration > Analysis Method et relancé le job : quality gate vert.
+  - SonarQube for IDE ajouté aux extensions recommandées de VS Code, pour voir les remarques avant le push.
+- **Vérifié par :** les pipelines de la MR !9, tous des pipelines de merge request, sans pipeline de branche en double ; le journal du job `backend` (109 tests, 95 %) ; mes lancements en local pour le front (44 tests, 97,8 %) ; les rapports de couverture téléchargés depuis GitLab et relus par l'IA ; le journal du scanner, où les deux rapports sont lus sans avertissement, puis `QUALITY GATE STATUS: PASSED`.
+- **Appris :**
+  - L'offre gratuite de SonarQube Cloud n'analyse que la branche principale et les merge requests : d'où les pipelines de merge request.
+  - L'analyse d'une merge request ne porte que sur le code qu'elle change. Le bilan de tout le code vient de l'analyse de `main`.
+  - Une variable CI/CD protégée ne sert qu'aux branches et aux tags protégés : `SONAR_TOKEN` est masquée, mais pas protégée, pour arriver dans les pipelines des merge requests.
+  - Les chemins des rapports de couverture doivent être relatifs au dossier où tourne le scanner.
