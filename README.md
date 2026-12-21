@@ -1,6 +1,6 @@
 # Planning de gardes : vérificateur de règles
 
-[![pipeline](https://gitlab.com/steveboulay/planning-gardes/badges/main/pipeline.svg)](https://gitlab.com/steveboulay/planning-gardes/-/pipelines)
+[![pipeline](https://gitlab.com/steveboulay/planning-gardes/badges/main/pipeline.svg)](https://gitlab.com/steveboulay/planning-gardes/-/pipelines) [![quality gate](https://sonarcloud.io/api/project_badges/measure?project=steveboulay_planning-gardes&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=steveboulay_planning-gardes)
 
 Version 0.1.1, décembre 2026 : voir les [releases](https://gitlab.com/steveboulay/planning-gardes/-/releases).
 
@@ -293,12 +293,14 @@ Il faut [uv](https://docs.astral.sh/uv/), qui installe Python 3.13 si besoin.
 docker compose up -d
 cd backend
 uv sync
-uv run pytest
+uv run pytest --cov
 uv run ruff check .
 uv run ruff format --check .
 uv run python manage.py check
 uv run python manage.py makemigrations --check --dry-run
 ```
+
+L'option `--cov` affiche aussi la couverture des tests.
 
 Les tests n'appellent jamais l'API d'Anthropic et n'ont besoin d'aucune clé. Une fixture vide la clé avant chaque test, une autre fait échouer tout test qui créerait le vrai client, et les tests de l'explication passent par une fausse API, branchée sur le transport HTTP du vrai client du SDK.
 
@@ -310,11 +312,13 @@ Il faut Node 24.15 ou plus récent (voir `frontend/.nvmrc`).
 cd frontend
 npm ci
 npm run check
+npm test -- --coverage
 ```
 
 `npm run check` enchaîne oxlint, Prettier, les tests Vitest, puis le build, qui vérifie aussi les types.
+`npm test -- --coverage` affiche la couverture des tests.
 
-La CI GitLab lance les mêmes contrôles à chaque push, dans deux jobs : `backend` et `frontend`.
+La CI GitLab lance les mêmes contrôles à chaque push, avec la couverture des tests, dans deux jobs : `backend` et `frontend`. Un troisième job, `sonarcloud`, envoie ensuite le code et les deux rapports de couverture à [SonarQube Cloud](https://sonarcloud.io/summary/new_code?id=steveboulay_planning-gardes). Il tourne sur chaque merge request et sur `main`, et échoue si le quality gate n'est pas vert.
 
 ## Choix et limites
 
