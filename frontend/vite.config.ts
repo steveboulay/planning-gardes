@@ -15,5 +15,12 @@ export default defineConfig({
     restoreMocks: true,
     // Fuseau fixe : les tests de changement d'heure ne dépendent pas du poste ni de la CI
     env: { TZ: "Europe/Paris" },
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["src/**/*.test.{ts,tsx}", "src/setupTests.ts", "src/main.tsx"],
+      // Chemins de lcov.info relatifs à la racine du dépôt, comme sonar-project.properties
+      reporter: ["text", ["lcovonly", { projectRoot: ".." }]],
+    },
   },
 });

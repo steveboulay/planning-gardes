@@ -58,5 +58,9 @@ frontend:
   script:
     - npm run lint
     - npm run format:check
-    - npm test
+    - npm test -- --coverage
     - npm run build
+  artifacts:
+    paths:
+      - frontend/coverage/lcov.info
+    expire_in: 1 week
