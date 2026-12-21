@@ -34,10 +34,14 @@ backend:
     - uv run ruff format --check .
     - uv run python manage.py check
     - uv run python manage.py makemigrations --check --dry-run
-    - uv run pytest
+    - uv run pytest --cov --cov-report=term --cov-report=xml:coverage.xml
     - uv cache prune --ci
   services:
     - postgres:18
+  artifacts:
+    paths:
+      - backend/coverage.xml
+    expire_in: 1 week
 
 frontend:
   stage: test
