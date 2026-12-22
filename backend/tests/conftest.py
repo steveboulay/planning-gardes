@@ -1,4 +1,5 @@
 import json
+from typing import Any
 
 import anthropic
 import httpx2
@@ -77,12 +78,13 @@ class FakeAnthropicApi:
             },
         )
 
-    def reply_json(self, payload: dict, stop_reason: str = "end_turn") -> httpx2.Response:
+    def reply_json(self, payload: dict[str, Any], stop_reason: str = "end_turn") -> httpx2.Response:
         return self.reply(json.dumps(payload, ensure_ascii=False), stop_reason=stop_reason)
 
     @property
-    def sent(self) -> dict:
-        return json.loads(self.requests[-1].content)
+    def sent(self) -> dict[str, Any]:
+        body: dict[str, Any] = json.loads(self.requests[-1].content)
+        return body
 
 
 @pytest.fixture
