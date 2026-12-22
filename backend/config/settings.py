@@ -35,8 +35,7 @@ SECRET_KEY = os.environ.get(
 # Lit DJANGO_DEBUG dans l'environnement (True uniquement si égal à 'True', '1' ou 'yes')
 DEBUG = os.environ.get("DJANGO_DEBUG", "True").lower() in ("true", "1", "yes")
 
-ALLOWED_HOSTS = []
-
+ALLOWED_HOSTS: list[str] = []
 
 # Application definition
 
