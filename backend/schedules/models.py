@@ -25,14 +25,14 @@ class StaffMember(models.Model):
         return f"{self.code} ({self.full_name})"
 
 
-class ShiftQuerySet(models.QuerySet):
+class ShiftQuerySet(models.QuerySet["Shift"]):
     def starting_between(self, start: date, end: date) -> "ShiftQuerySet":
         """Postes qui commencent entre deux dates, bornes incluses."""
 
         return self.filter(start__date__range=(start, end)).select_related("staff")
 
 
-class DayOffRequestQuerySet(models.QuerySet):
+class DayOffRequestQuerySet(models.QuerySet["DayOffRequest"]):
     def between(self, start: date, end: date) -> "DayOffRequestQuerySet":
         """Demandes de repos dont le jour tombe entre deux dates, bornes incluses."""
 

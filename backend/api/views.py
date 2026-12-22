@@ -46,12 +46,12 @@ def validated_period(request: Request) -> tuple[date, date]:
     return serializer.validated_data["start"], serializer.validated_data["end"]
 
 
-class StaffMemberListView(ListAPIView):
+class StaffMemberListView(ListAPIView[StaffMember]):
     queryset = StaffMember.objects.all()
     serializer_class = StaffMemberSerializer
 
 
-class ShiftListView(ListAPIView):
+class ShiftListView(ListAPIView[Shift]):
     serializer_class = StoredShiftSerializer
 
     def get_queryset(self) -> ShiftQuerySet:
