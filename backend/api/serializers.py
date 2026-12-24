@@ -8,7 +8,7 @@ from schedules.models import Shift as StoredShift
 from schedules.models import StaffMember
 
 
-class ShiftSerializer(serializers.Serializer):
+class ShiftSerializer(serializers.Serializer[Shift]):
     staff_id = serializers.CharField()
     start = serializers.DateTimeField(input_formats=["%Y-%m-%dT%H:%M:%S"])
     end = serializers.DateTimeField(input_formats=["%Y-%m-%dT%H:%M:%S"])
@@ -32,7 +32,7 @@ class ShiftSerializer(serializers.Serializer):
             raise serializers.ValidationError(str(error)) from error
 
 
-class DayOffRequestSerializer(serializers.Serializer):
+class DayOffRequestSerializer(serializers.Serializer[DayOffRequest]):
     staff_id = serializers.CharField()
     day = serializers.DateField()
 
@@ -42,7 +42,7 @@ class DayOffRequestSerializer(serializers.Serializer):
         return DayOffRequest(**attrs)
 
 
-class RulesConfigSerializer(serializers.Serializer):
+class RulesConfigSerializer(serializers.Serializer[RulesConfig]):
     min_daily_rest = serializers.DurationField(required=False, min_value=timedelta(0))
     max_consecutive_nights = serializers.IntegerField(required=False, min_value=1)
     max_weekly_duration = serializers.DurationField(required=False, min_value=timedelta(0))
@@ -56,13 +56,13 @@ class RulesConfigSerializer(serializers.Serializer):
         return RulesConfig(**attrs)
 
 
-class CheckScheduleSerializer(serializers.Serializer):
+class CheckScheduleSerializer(serializers.Serializer[Any]):
     shifts = ShiftSerializer(many=True)
     day_off_requests = DayOffRequestSerializer(many=True, required=False, default=list)
     config = RulesConfigSerializer(required=False)
 
 
-class ViolationSerializer(serializers.Serializer):
+class ViolationSerializer(serializers.Serializer[Any]):
     rule = serializers.CharField()
     category = serializers.CharField(source="category.value")
     staff_id = serializers.CharField()
@@ -70,13 +70,13 @@ class ViolationSerializer(serializers.Serializer):
     message = serializers.CharField()
 
 
-class StaffMemberSerializer(serializers.ModelSerializer):
+class StaffMemberSerializer(serializers.ModelSerializer[StaffMember]):
     class Meta:
         model = StaffMember
         fields = ["code", "full_name"]
 
 
-class PeriodSerializer(serializers.Serializer):
+class PeriodSerializer(serializers.Serializer[Any]):
     start = serializers.DateField()
     end = serializers.DateField()
 
@@ -91,8 +91,8 @@ class PeriodSerializer(serializers.Serializer):
         return attrs
 
 
-class StoredShiftSerializer(serializers.ModelSerializer):
-    staff = serializers.SlugRelatedField(slug_field="code", read_only=True)
+class StoredShiftSerializer(serializers.ModelSerializer[StoredShift]):
+    staff = serializers.SlugRelatedField[StaffMember](slug_field="code", read_only=True)
 
     class Meta:
         model = StoredShift

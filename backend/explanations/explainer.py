@@ -91,11 +91,14 @@ def validated_explanation(message: Message, violation: Violation) -> str:
         payload = json.loads(texts[0])
     except json.JSONDecodeError as error:
         raise ExplanationError("réponse qui n'est pas du JSON") from error
-    if not isinstance(payload, dict) or not isinstance(payload.get("explanation"), str):
+    if not isinstance(payload, dict):
+        raise ExplanationError("explication absente")
+    explanation = payload.get("explanation")
+    if not isinstance(explanation, str):
         raise ExplanationError("explication absente")
     if payload.get("rule") != violation.rule:
         raise ExplanationError("autre règle")
-    explanation = payload["explanation"].strip()
+    explanation = explanation.strip()
     if not explanation:
         raise ExplanationError("explication vide")
     if len(explanation) > MAX_EXPLANATION_LENGTH:

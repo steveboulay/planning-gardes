@@ -480,3 +480,34 @@ Côté front, `App.test.tsx` :
   - L'analyse d'une merge request ne porte que sur le code qu'elle change. Le bilan de tout le code vient de l'analyse de `main`.
   - Une variable CI/CD protégée ne sert qu'aux branches et aux tags protégés : `SONAR_TOKEN` est masquée, mais pas protégée, pour arriver dans les pipelines des merge requests.
   - Les chemins des rapports de couverture doivent être relatifs au dossier où tourne le scanner.
+
+## 2026-12-21 · Version 0.2.0 : première analyse de main sur SonarQube Cloud
+
+- **Demandé à l'IA :** relire la première analyse complète de `main`, après la fusion de la merge request !9.
+- **Proposé :** l'IA a lu l'analyse par l'API publique de SonarQube Cloud, après que j'ai ajouté `sonarcloud.io` aux domaines qu'elle peut joindre. Quality gate vert, 0 bug, 0 code smell, 0 duplication, 0 security hotspot, 99,1 % de couverture. Trois lignes non couvertes : la création du vrai client Anthropic dans `api/views.py`, que les tests interdisent exprès, et deux lignes de `ViolationList.tsx`, à revoir à l'étape de la Popover API. Une vulnérabilité, `python:S2068`, qui faisait passer la note de sécurité à C : le mot de passe par défaut `planning` de la base locale, dans `settings.py`. Deux options : l'accepter avec la raison, ou retirer la valeur par défaut et fournir la variable à chaque lancement sur les deux postes, alors que le même mot de passe reste dans `compose.yaml` et `.gitlab-ci.yml`.
+- **Gardé / corrigé :** j'ai accepté l'issue dans SonarQube Cloud, avec un commentaire qui renvoie au choix déjà documenté dans le README (« Choix et limites ») : valeur de développement pour une base locale qui n'écoute que sur 127.0.0.1.
+- **Vérifié par :** l'API de SonarQube Cloud : issue « Accepted » avec son commentaire, plus aucune vulnérabilité ouverte, note de sécurité revenue à A.
+- **Appris :** une issue acceptée reste visible, avec sa raison, mais ne compte plus dans les notes. Accepter n'est pas cacher : la décision et sa justification restent lisibles par qui consulte le projet.
+
+## 2026-12-22 · Version 0.2.0 : mypy
+
+- **Demandé à l'IA :** ajouter mypy au back et le lancer dans la CI.
+- **Proposé :**
+  - trois niveaux mesurés sur une copie de `main` : 2 erreurs avec la configuration par défaut, qui ne regarde pas le corps des fonctions sans annotations ; 162 en mode strict partout, dont 142 dans les tests ; 23 en mode strict sur l'application, avec le corps des tests vérifié sans annotations obligatoires. J'ai choisi ce dernier niveau ;
+  - la configuration : plugins de django-stubs et de djangorestframework-stubs, `strict = true`, une exception pour `tests.*` (`explicit_package_bases`, puisque `tests/` n'a pas de `__init__.py`) ;
+  - les types génériques des stubs : `QuerySet`, `ModelAdmin`, `ModelSerializer`, `ListAPIView`, et `Serializer[Any]` quand un serializer ne transforme pas un objet unique ;
+  - `django-stubs-ext` et son `monkeypatch()`, parce que Django refuse `ModelAdmin[...]` à l'exécution ;
+  - dans `validated_explanation`, l'explication rangée dans une variable testée par `isinstance`, pour que mypy sache que c'est du texte, sans changer les messages ;
+  - des commits qui font baisser le nombre d'erreurs (23, 7, 4, 3, 0), et mypy ajouté à la CI seulement à zéro, pour garder chaque pipeline vert ;
+  - toute l'étape rejouée par l'IA sur sa copie avant de me la donner : 0 erreur, 109 tests, 95 % de couverture.
+- **Gardé / corrigé :**
+  - J'ai typé les trois serializers qui construisent un objet du moteur avec cet objet (`Shift`, `DayOffRequest`, `RulesConfig`) plutôt qu'avec `Any`, et écrit `SlugRelatedField[StaffMember]` à l'appel. L'IA a testé les deux choix : ils fonctionnent.
+  - mypy a trouvé deux fautes de ma part. Des guillemets autour de toute la classe de base (`"models.QuerySet"`) : Python recevait une chaîne au lieu d'une classe, et mypy plantait (INTERNAL ERROR), car son plugin Django importe les modèles. Puis `QuerySet["Shift"]` copié sur les demandes de repos : « Cannot resolve keyword 'day' », et un type de retour faux dans `views.py`. Les tests ne voyaient pas cette deuxième faute, puisque le nom entre crochets ne change rien à l'exécution.
+  - L'IA s'est trompée deux fois de diagnostic : elle a attribué le message de Pylance à un environnement pas encore rechargé, puis le plantage de mypy à son cache. C'est la trace obtenue avec `--show-traceback` qui a montré les guillemets.
+  - Le premier push a créé la merge request avant le commit 1, que j'avais fait par erreur sur mon `main` local. Je l'ai déplacé sur `ci/mypy` (`merge --ff-only`, puis `branch -f main origin/main`), sans rien toucher sur GitLab.
+- **Vérifié par :** mypy à chaque commit, avec le nombre d'erreurs attendu ; les 109 tests et `manage.py check` ; les pipelines de merge request, verts à chaque push, puis avec mypy dans le job `backend` ; le quality gate de SonarQube Cloud sur la merge request !10.
+- **Appris :**
+  - Les stubs rendent génériques des classes de Django et de DRF : on précise entre crochets sur quel modèle elles portent.
+  - Ce que mypy accepte, Python ne l'accepte pas toujours à l'exécution : `ModelAdmin[...]` demande `django-stubs-ext`.
+  - `isinstance` sur une variable donne son type à mypy (narrowing). Sur une expression recalculée plus loin, il ne sert à rien.
+  - Lire la trace complète d'une erreur avant de chercher une cause.

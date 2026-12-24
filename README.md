@@ -296,11 +296,14 @@ uv sync
 uv run pytest --cov
 uv run ruff check .
 uv run ruff format --check .
+uv run mypy .
 uv run python manage.py check
 uv run python manage.py makemigrations --check --dry-run
 ```
 
 L'option `--cov` affiche aussi la couverture des tests.
+
+mypy vérifie les types en mode strict sur le code de l'application. Dans les tests, il vérifie le corps des fonctions sans exiger d'annotations.
 
 Les tests n'appellent jamais l'API d'Anthropic et n'ont besoin d'aucune clé. Une fixture vide la clé avant chaque test, une autre fait échouer tout test qui créerait le vrai client, et les tests de l'explication passent par une fausse API, branchée sur le transport HTTP du vrai client du SDK.
 

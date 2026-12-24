@@ -49,6 +49,7 @@ uv sync
 uv run pytest                                   # -vv pour les messages d'échec complets
 uv run ruff check .
 uv run ruff format .                            # --check dans la CI
+uv run mypy .                                   # strict sur l'application, souple sur les tests
 uv run python manage.py check
 uv run python manage.py makemigrations --check --dry-run
 uv run python manage.py runserver               # sans clé : le message du moteur remplace l'IA
@@ -87,6 +88,7 @@ Un travail n'est terminé que lorsque les contrôles de la CI passent en local p
 - **Dates sans fuseau.** `USE_TZ = False` : le moteur ne manipule que des `datetime` naïfs, et l'API refuse une heure suivie d'un décalage ou de `Z`. Ne pas changer ce choix sans en discuter.
 - **Requêtes.** `starting_between()` et `between()` font un `select_related("staff")` contre le N+1 ; `test_violations_are_computed_with_two_queries` le protège.
 - **Tris.** Pour vérifier un test de tri par mutation, inverser le tri plutôt que le retirer : PostgreSQL peut rendre les lignes dans le bon ordre par hasard.
+- **Typage.** mypy en mode strict (`[tool.mypy]` de `pyproject.toml`), avec les plugins de django-stubs et de djangorestframework-stubs. Dans `tests/`, le corps des fonctions est vérifié sans annotations obligatoires (`overrides` sur `tests.*`, qui demande `explicit_package_bases` faute de `__init__.py`). Les classes génériques prennent leur type entre crochets : `QuerySet["Modèle"]` (seul le nom du modèle entre guillemets), `ModelAdmin[Modèle]`, `ModelSerializer[Modèle]`, `ListAPIView[Modèle]`, et `Serializer[Any]` quand le serializer ne transforme pas un objet unique : les stubs de DRF ne savent pas typer `many=True` avec une liste. `ModelAdmin[...]` ne fonctionne à l'exécution que grâce à `django_stubs_ext.monkeypatch()`, en tête de `settings.py` : ne pas le retirer. Le plugin Django de mypy démarre Django : une erreur à l'import d'un modèle ou de l'admin fait planter mypy (INTERNAL ERROR) ; lire la trace avec `--show-traceback`.
 
 ### Explication par l'IA
 
